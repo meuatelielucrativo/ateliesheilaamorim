@@ -21,6 +21,7 @@
     </script>
     <link rel="stylesheet" href="css/style.css?v=cro1">
     <link rel="stylesheet" href="css/apple.css?v=cro1">
+    <link rel="stylesheet" href="css/pasta-catalogo.css?v=pc2">
     <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Great+Vibes&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <!-- Google tag (gtag.js) -->
@@ -57,6 +58,63 @@
                     </div>
                     <p class="micro-obj">Atendimento humano e orçamento sem compromisso.</p>
                 </div>
+            </div>
+        </section>
+
+
+        <!-- Pasta do Enxoval: catálogo por categoria (css/pasta-catalogo.css + js/pasta-catalogo.js) -->
+        <section class="pasta-sec" id="catalogo" aria-labelledby="tc">
+            <div class="pasta-head">
+                <span class="eyebrow">Catálogo</span>
+                <h2 id="tc">O enxoval inteiro, numa pasta só.</h2>
+                <p>Abra a pasta e escolha a categoria.</p>
+            </div>
+            <div class="pc-root" data-pasta>
+                <div class="pc-glow" aria-hidden="true"></div>
+                <div class="pc-rig">
+                  <div class="pc-shell">
+                    <a class="pc-sheet" href="paginas-produtos/banho.html" aria-label="Banho: Toalhas com capuz bordadas">
+                        <span class="pc-in"><span class="pc-photo"><img src="img/pasta/banho.jpg" alt="Toalha fralda bordada com girafa e nome" width="600" height="800" loading="lazy" decoding="async"></span>
+                        <span class="pc-cap"><span class="pc-name">Banho</span><span class="pc-code">01</span><span class="pc-det">Toalhas com capuz bordadas</span></span></span>
+                    </a>
+                    <a class="pc-sheet" href="paginas-produtos/soninho.html" aria-label="Soninho: Mantas e naninhas">
+                        <span class="pc-in"><span class="pc-photo"><img src="img/pasta/soninho.jpg" alt="Manta pipoquinha bordada com ovelhinha e o nome Isabela" width="600" height="800" loading="lazy" decoding="async"></span>
+                        <span class="pc-cap"><span class="pc-name">Soninho</span><span class="pc-code">02</span><span class="pc-det">Mantas e naninhas</span></span></span>
+                    </a>
+                    <a class="pc-sheet" href="paginas-produtos/fraldas.html" aria-label="Fraldas: Boca, ombro e passeio">
+                        <span class="pc-in"><span class="pc-photo"><img src="img/pasta/fraldas.jpg" alt="Fralda de boca luxo bordada com o nome Luca" width="600" height="800" loading="lazy" decoding="async"></span>
+                        <span class="pc-cap"><span class="pc-name">Fraldas</span><span class="pc-code">03</span><span class="pc-det">Boca, ombro e passeio</span></span></span>
+                    </a>
+                    <a class="pc-sheet" href="paginas-produtos/acessorios.html" aria-label="Acessórios: Babadores, toucas e mimos">
+                        <span class="pc-in"><span class="pc-photo"><img src="img/pasta/acessorios.jpg" alt="Babadores de bichinhos" width="600" height="800" loading="lazy" decoding="async"></span>
+                        <span class="pc-cap"><span class="pc-name">Acessórios</span><span class="pc-code">04</span><span class="pc-det">Babadores, toucas e mimos</span></span></span>
+                    </a>
+                    <a class="pc-sheet" href="paginas-produtos/organizacao.html" aria-label="Organização: Necessaires e trocadores">
+                        <span class="pc-in"><span class="pc-photo"><img src="img/pasta/organizacao.jpg" alt="Necessaire de bebê com estampa de balões" width="600" height="800" loading="lazy" decoding="async"></span>
+                        <span class="pc-cap"><span class="pc-name">Organização</span><span class="pc-code">05</span><span class="pc-det">Necessaires e trocadores</span></span></span>
+                    </a>
+                    <a class="pc-sheet" href="paginas-produtos/escolar.html" aria-label="Escola: Toalhinhas e kit escolar">
+                        <span class="pc-in"><span class="pc-photo"><img src="img/pasta/escolar.jpg" alt="Toalhinhas escolares bordadas com nome" width="600" height="800" loading="lazy" decoding="async"></span>
+                        <span class="pc-cap"><span class="pc-name">Escola</span><span class="pc-code">06</span><span class="pc-det">Toalhinhas e kit escolar</span></span></span>
+                    </a>
+                    <div class="pc-cover">
+                        <div class="pc-sheen" aria-hidden="true"></div>
+                        <div class="pc-face">
+                            <img class="pc-mono" src="img/sa-monograma.png" alt="" aria-hidden="true">
+                            <div class="pc-head">
+                                <h3 class="pc-title">Enxoval</h3>
+                                <p>Catálogo do Atelier</p>
+                                <p>Tijuca · Rio de Janeiro</p>
+                            </div>
+                            <div class="pc-foot">
+                                <p>Bordado com o nome</p>
+                                <p class="pc-mark">Sheila Amorim</p>
+                            </div>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" class="pc-hint" data-open="Abrir o catálogo" data-close="Fechar a pasta" aria-expanded="false"><i aria-hidden="true"></i><span>Abrir o catálogo</span></button>
             </div>
         </section>
 
@@ -249,5 +307,6 @@
 
     <script src="js/script.js?v=cro1"></script>
     <script src="js/apple-ui.js?v=cro1"></script>
+    <script src="js/pasta-catalogo.js?v=pc2"></script>
 </body>
 </html>
