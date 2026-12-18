@@ -213,7 +213,7 @@ dialog::backdrop{background:rgba(22,30,70,.5)}
 .aviso{position:fixed;z-index:40;top:76px;left:50%;transform:translate(-50%,-160%);padding:13px 22px;border-radius:99px;background:var(--linha);color:#fff;font-weight:600;white-space:nowrap;opacity:0;transition:transform .3s cubic-bezier(.2,.9,.25,1),opacity .2s;pointer-events:none}
 .aviso.on{transform:translate(-50%,0);opacity:1}
 
-@media(max-width:1000px){.pecas{grid-template-columns:repeat(3,minmax(0,1fr))}.barra nav{display:none}.pedir ol{grid-template-columns:1fr 1fr}}
+@media(max-width:1000px){.pecas{grid-template-columns:repeat(3,minmax(0,1fr))}.barra nav{display:none}.pedir ol{grid-template-columns:1fr 1fr}.pedir li:nth-child(even)::before{right:0}}
 @media(max-width:760px){
   :root{--barra:56px}
   .marca{font-size:1.0625rem}
@@ -265,3 +265,5 @@ dialog::backdrop{background:rgba(22,30,70,.5)}
   .f-txt .bt{position:sticky;bottom:12px;box-shadow:0 0 0 14px #fff}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+/* barra de comentários que o Netlify injeta só nas prévias */
+[data-netlify-deploy-id],iframe[title="Netlify Drawer"]{display:none!important}

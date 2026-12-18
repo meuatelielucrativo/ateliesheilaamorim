@@ -1,7 +1,7 @@
 # Gera index.html e as 6 páginas de categoria da v3 a partir de um só catálogo.
 # Para mudar produto, preço ou texto: edite aqui e rode  python _fonte/v3/montar.py
 import json, html, re
-V = 'v3b'
+V = 'v3c'
 ZAP = '5522988241470'
 CATS = [('banho', 'Banho', 'Toalha de banho de bebê com capuz bordada', 'Banho com o nome bordado.', 'Toalhas e roupões de bebê com capuz, bordados com nome e tema.'),
         ('soninho', 'Soninho', 'Manta e cueiro de bebê personalizados', 'Soninho quentinho, com a cara da família.', 'Mantas e cueiros de bebê bordados com nome e tema.'),
