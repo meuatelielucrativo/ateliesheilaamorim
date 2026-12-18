@@ -22,7 +22,6 @@
 /organizacao     /paginas-produtos/organizacao.html    301
 /acessorios      /paginas-produtos/acessorios.html     301
 /escolar         /paginas-produtos/escolar.html        301
-/temas           /temas.html                           301
 
 
 # ------------------------------------------------------------
@@ -56,11 +55,18 @@
 # ------------------------------------------------------------
 
 # ------------------------------------------------------------
-# V2 APPLE-LITE (branch apple-lite): novas paginas
+# V3: a galeria de temas saiu e as páginas de apoio viraram seções da home
 # ------------------------------------------------------------
 
-/toalha-fralda   /paginas-produtos/toalha-fralda.html  301
-/ajuda           /ajuda.html                           301
-/atelier         /atelier.html                         301
-/feedbacks       /feedbacks.html                       301
-/depoimentos     /feedbacks.html                       301
+/temas            /#catalogo                           301
+/temas.html       /#catalogo                           301
+/ajuda            /#como-pedir                         301
+/ajuda.html       /#como-pedir                         301
+/atelier          /#atelier                            301
+/atelier.html     /#atelier                            301
+/feedbacks        /#feedbacks                          301
+/feedbacks.html   /#feedbacks                          301
+/depoimentos      /#feedbacks                          301
+/toalha-fralda    /#toalha-fralda                      301
+/paginas-produtos/toalha-fralda       /#toalha-fralda  301
+/paginas-produtos/toalha-fralda.html  /#toalha-fralda  301
