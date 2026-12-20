@@ -8,6 +8,7 @@
     rosa: { nome: 'rosa', rgb: [214, 84, 124] },
     ouro: { nome: 'dourado', rgb: [190, 134, 34] },
     verde: { nome: 'verde', rgb: [62, 118, 88] },
+    margarida: { nome: 'amarelo', rgb: [255, 206, 40] },
     cafe: { nome: 'marrom', rgb: [122, 76, 46] }
   };
 

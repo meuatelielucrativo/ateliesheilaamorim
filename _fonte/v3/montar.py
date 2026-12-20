@@ -1,7 +1,8 @@
 # Gera index.html e as 6 páginas de categoria da v3 a partir de um só catálogo.
 # Para mudar produto, preço ou texto: edite aqui e rode  python _fonte/v3/montar.py
 import json, html, re
-V = 'v3c'
+from urllib.parse import quote
+V = 'v4c'
 ZAP = '5522988241470'
 CATS = [('banho', 'Banho', 'Toalha de banho de bebê com capuz bordada', 'Banho com o nome bordado.', 'Toalhas e roupões de bebê com capuz, bordados com nome e tema.'),
         ('soninho', 'Soninho', 'Manta e cueiro de bebê personalizados', 'Soninho quentinho, com a cara da família.', 'Mantas e cueiros de bebê bordados com nome e tema.'),
@@ -37,19 +38,51 @@ P = [
 ]
 VIDEO = {'naninha': 'naninha', 'trocador': 'trocador'}
 ILUSTRATIVA = {'touquinha'}
+# fotos em que o nome da visitante é bordado: centro x, centro y, largura (em % da foto) e inclinação
+NOMEIA = {'toalha-fralda': ('toalha-fralda-3', 54, 42, 78, 3), 'naninha': ('naninha-1', 47.5, 75, 58, -1.5), 'fralda-luxo': ('fralda-luxo-1', 46, 35, 56, -10),
+          'manta': ('manta-1', 60, 73, 72, 7), 'cueiro': ('cueiro-1', 37, 40.5, 50, -9), 'toalha-simples': ('toalha-simples-1', 46, 49, 88, 5)}
+COMBOS = [('presente', 'Para dar de presente', 'O abraço que vai junto para todo lugar e a fraldinha que sai em todas as fotos.', [('naninha', 0), ('fralda-luxo', 0)]),
+          ('banho', 'Para o primeiro banho', 'A toalha com capuz dos primeiros meses e a que acompanha o crescimento.', [('toalha-fralda', 0), ('toalha-simples', 0)]),
+          ('maternidade', 'Para a saída da maternidade', 'A manta da primeira foto, o trocador e a necessaire já organizados.', [('manta', 0), ('trocador', 0), ('necessaire', 0)])]
+# perguntas: (grupo, [(pergunta, resposta)]). A mesma lista alimenta a página e os dados para Google e IAs.
+FAQ = [
+ ('Antes de pedir', [
+  ('O que é o Atelier Sheila Amorim?', 'É um ateliê de enxoval de bebê personalizado na Tijuca, no Rio de Janeiro. A Sheila Amorim borda o nome da criança em toalhas, fraldas, naninhas, mantas, necessaires e peças escolares, sempre sob encomenda, e envia para todo o Brasil e exterior.'),
+  ('Quanto custa um enxoval bordado com nome?', 'As peças vão de R$ 15,00 (tag) a R$ 180,00 (manta). Uma fralda de boca custa a partir de R$ 40,00, a naninha R$ 110,00 e a toalha fralda R$ 150,00. Monte a lista no site e veja o total na hora, sem compromisso.'),
+  ('O bordado do nome está incluído no preço?', 'Sim. O valor de cada peça já inclui a personalização. A única exceção é a toalha lúdica, em que o nome é cobrado à parte.'),
+  ('Ainda não escolhi o nome do bebê. Já posso conversar?', 'Pode. Monte a lista, deixe o nome em branco e combine com a Sheila. Nada é bordado antes de você confirmar o nome e o desenho.')]),
+ ('O bordado', [
+  ('Como escolho o desenho e a letra?', 'Pelo WhatsApp. A Sheila recebe sua lista e envia fotos dos bordados que combinam com as peças. Vocês acertam tema, letra e cores antes de começar.'),
+  ('O bordado machuca a pele do bebê?', 'As peças são pensadas para isso. Na toalha fralda, o bordado e as costuras do capuz são embutidos, sem contato com a cabecinha. A naninha é antialérgica e forrada com malha 100% algodão.'),
+  ('Quais tecidos são usados?', 'Fraldas e toalhas fralda em tecido Mabber ou Valetex, toalhas em felpa Döhler, cueiros em moletom Mabber com avesso aveludado e naninhas em soft ou plush antialérgico.'),
+  ('É bordado à mão?', 'É bordado eletrônico: a máquina faz os pontos e a Sheila cuida de cada peça, do tecido ao acabamento.')]),
+ ('Prazo, pagamento e entrega', [
+  ('Quanto tempo leva para ficar pronto?', 'Cerca de 15 a 20 dias úteis depois do recebimento do sinal. O tempo de entrega dos Correios ou da transportadora é somado a isso. Se você tem uma data, como chá de bebê ou maternidade, avise antes de fechar.'),
+  ('Como funciona o pagamento?', 'Você paga 50% de sinal para a produção começar e o restante só no envio. O ateliê aceita Pix e cartão de crédito.'),
+  ('Por que existe um sinal?', 'Porque a peça é feita só para você. Com o nome do seu bebê, ela não pode ser vendida para outra pessoa. O sinal reserva o seu lugar na produção.'),
+  ('Vocês entregam na minha cidade?', 'Sim. O envio é por Correios ou transportadora para todo o Brasil e também para o exterior. O frete é calculado no WhatsApp, antes de você pagar.'),
+  ('Posso mandar direto para quem vai ganhar o presente?', 'Pode. Já saiu do ateliê um presente encomendado por uma cliente no Japão para uma amiga em São Paulo. Informe o endereço de quem vai receber.')])]
+FAQ_CAT = {
+ 'banho': [('Quanto custa uma toalha de bebê com nome bordado?', 'No Atelier Sheila Amorim, a toalha fralda com capuz custa R$ 150,00, a toalha lúdica R$ 150,00 e a toalha simples R$ 90,00. O roupão infantil custa R$ 160,00.'), ('Qual a diferença entre toalha fralda e toalha lúdica?', 'A toalha fralda mede 80 x 80 cm, tem capuz tradicional e já inclui nome e tema. A lúdica mede 70 x 115 cm, o capuz vira um bichinho e o nome é cobrado à parte.'), ('Qual o tamanho da toalha simples?', 'São 70 x 140 cm, sem capuz, com viés de tecido e cantos arredondados.')],
+ 'soninho': [('Quanto custa uma manta de bebê com nome bordado?', 'A manta pipoquinha custa R$ 180,00 e mede 90 x 110 cm. O cueiro de flanela custa R$ 130,00 e mede 90 x 90 cm. Nome e tema já estão incluídos.'), ('Qual a diferença entre manta e cueiro?', 'A manta pipoquinha é mais quente, com toque aveludado e antialérgica. O cueiro é de moletom com avesso aveludado e serve para enrolar o bebê no charutinho.')],
+ 'fraldas': [('Quanto custa uma fralda de boca bordada com nome?', 'Na linha básica, R$ 40,00. Na linha luxo, com barrado e aviamentos, R$ 55,00. As duas medem 35 x 50 cm e já incluem nome e tema.'), ('Qual a diferença entre fralda de boca, de ombro e de passeio?', 'O tamanho. A de boca mede 35 x 50 cm, a de ombro 35 x 80 cm e a de passeio 80 x 80 cm.'), ('O que muda na linha luxo?', 'O acabamento. A básica termina em picueta, o crochê da vovó. A luxo leva bainha, barrado de tecido e aviamentos.')],
+ 'acessorios': [('Quanto custa uma naninha com nome bordado?', 'R$ 110,00, com o nome incluído. O paninho mede 40 x 40 cm, em soft ou plush antialérgico, forrado com malha 100% algodão.'), ('Qual é uma boa lembrança com nome até R$ 50,00?', 'A toalha de batismo e a touquinha RN custam R$ 45,00, o babador R$ 35,00 e a tag chaveirinho R$ 15,00.')],
+ 'organizacao': [('O que levar bordado na mala da maternidade?', 'Boas escolhas são o trocador portátil (R$ 120,00), a necessaire porta-fralda (R$ 95,00), o organizador transparente para separar as trocas (R$ 75,00) e o porta-documentos (R$ 160,00).'), ('O trocador é impermeável?', 'Sim. O trocador portátil tem forro impermeável, fecha em velcro e mede 50 x 60 cm aberto.')],
+ 'escolar': [('Quanto custa uma toalhinha escolar com nome?', 'R$ 35,00, em toalha Döhler, com várias cores para escolher. O kit de higiene bucal custa R$ 70,00. Estojo e kit roupa limpa e suja são orçados no WhatsApp.'), ('Quando encomendar para a volta às aulas?', 'A produção leva cerca de 15 a 20 dias úteis depois do sinal, mais o tempo de entrega. Quanto antes você enviar a lista, melhor.')]}
 DEPO = [(7, 'Chegou! Tudo tão lindo, feito com tanto cuidado. Amei!'), (5, 'Acabei de receber as toalhas. Adorei! Trabalho impecável como sempre, carinho em cada detalhe!'), (4, 'Linda demais, excelente qualidade!'),
         (6, 'Que perfeição! Amei. Eu, meu papai e minha mamãe agradecemos.'), (2, 'Como sempre, você arrasa!'), (1, 'Print de cliente sobre o kit da Isabel'), (8, 'Mensagens de clientes no Instagram')]
 e = html.escape
 rs = lambda v: ('R$ %.2f' % v).replace('.', ',')
 def preco(o):
     v = [x for _, x in o if x is not None]
-    return 'Sob consulta' if not v else ('' if min(v) == max(v) else 'a partir de ') + rs(min(v))
+    return 'Sob consulta' if not v else ('' if min(v) == max(v) else 'desde ') + rs(min(v))
 I = {
  'zap': '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.200-1.200l-.3-.2-3 .8.8-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.600-6.100c-.3-.1-1.500-.7-1.700-.8s-.4-.1-.6.100-.6.800-.8 1-.3.200-.5.100a6.800 6.800 0 0 1-3.400-3c-.3-.4.3-.4.700-1.300.1-.2 0-.3 0-.4l-.8-1.900c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3c-.2.300-.9.900-.9 2.200s1 2.600 1.100 2.700a9.800 9.800 0 0 0 3.800 3.400c1.400.600 2 .600 2.700.500.400 0 1.500-.600 1.700-1.200s.200-1.100.100-1.200-.2-.200-.500-.300Z"/></svg>',
  'mais': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg>',
  'lista': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.200 12H6.200L5 8Zm3.500 0V7a3.500 3.500 0 0 1 7 0v1" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round"/></svg>',
  'busca': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13Zm5-1.500L20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
  'x': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg>',
+ 'insta': '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/></g><circle cx="17" cy="7" r="1.2" fill="currentColor"/></svg>',
  'play': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500-11-6.500Z" fill="currentColor"/></svg>',
  'agulha': '<svg viewBox="0 0 20 120" aria-hidden="true"><defs><linearGradient id="ag"><stop offset="0" stop-color="#8b92a6"/><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#7c8398"/></linearGradient></defs><path d="M7 0h6v92l-3 28-3-28V0Z" fill="url(#ag)"/><ellipse cx="10" cy="98" rx="1" ry="5" fill="#333b5c"/></svg>'}
 def zap(txt, rot, cls='bt', orig='link'):
@@ -63,10 +96,18 @@ def campo(r):
           <input id="nome" name="nome" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Escreva aqui">
           <fieldset class="linhas"><legend>Cor da linha</legend>{s}</fieldset>
         </form>'''
+def nomeavel(pid, r, prioridade=False, classe=''):
+    if pid not in NOMEIA: return ''
+    f, x, y, w, g = NOMEIA[pid]; a = f'{r}img/v3/{f}'; nome = next(p[1] for p in P if p[0] == pid)
+    return f'<span class="nomeia {classe}" data-nomeia="{pid}"><img src="{a}-m.webp" srcset="{a}-m.webp 420w, {a}.webp 720w" sizes="(max-width:700px) 46vw, 23vw" width="420" height="560" alt="{e(nome)} com nome bordado" {"" if prioridade else "loading=lazy "}decoding="async"><img class="limpa" data-limpa="{a}-limpa.webp" alt="" hidden><canvas width="900" height="334" style="left:{x}%;top:{y}%;width:{w}%;transform:translate(-50%,-50%) rotate({g}deg)" aria-hidden="true"></canvas></span>'
+def faq_html(itens, aberta=False):
+    return ''.join(f'<details{" open" if aberta and i == 0 else ""}><summary><h4>{e(q)}</h4></summary><p>{e(a)}</p></details>' for i, (q, a) in enumerate(itens))
 def card(p, r, prioridade):
     pid, nome, cat, fotos, ops, *_ = p
-    if pid in VIDEO:
-        m = f'<video muted loop playsinline preload="none" poster="{r}img/v3/{VIDEO[pid]}-capa.webp" data-src="{r}img/v3/{VIDEO[pid]}.mp4" aria-label="{e(nome)} em vídeo"></video>'
+    nm = nomeavel(pid, r, prioridade)
+    if nm and pid not in VIDEO: m = nm
+    elif pid in VIDEO:
+        m = (nm or '') + f'<video muted loop playsinline preload="none" poster="{r}img/v3/{VIDEO[pid]}-capa.webp" data-src="{r}img/v3/{VIDEO[pid]}.mp4" aria-label="{e(nome)} em vídeo"></video>'
     elif fotos:
         f = f'{r}img/v3/{fotos[0]}'
         m = f'<img src="{f}-m.webp" srcset="{f}-m.webp 420w, {f}.webp 720w" sizes="(max-width:700px) 46vw, 23vw" width="420" height="560" alt="{e(nome)}" {"" if prioridade else "loading=lazy "}decoding="async">'
@@ -82,17 +123,35 @@ def card(p, r, prioridade):
 def pagina(cat=None):
     r = '../' if cat else ''
     C = next((c for c in CATS if c[0] == cat), None)
-    tit = f'{C[2]} | Atelier Sheila Amorim' if C else 'Atelier Sheila Amorim: enxoval de bebê bordado com o nome'
-    desc = f'{C[4]} Feito sob encomenda, com envio para todo o Brasil.' if C else 'Escreva o nome do bebê e veja o bordado aparecer. Toalhas, fraldas, naninhas e mantas com o nome, feitas sob encomenda e enviadas para todo o Brasil.'
+    tit = f'{C[2]} | Atelier Sheila Amorim' if C else 'Enxoval de bebê bordado com nome | Atelier Sheila Amorim'
+    desc = f'{C[4]} {"A partir de " + rs(min(v for p in P if p[2] == cat for _, v in p[4] if v)) + ", com envio para todo o Brasil."}' if C else 'Escreva o nome do bebê e veja o bordado aparecer. Toalhas, fraldas, naninhas e mantas personalizadas, de R$ 15 a R$ 180, com envio para todo o Brasil.'
     url = 'https://ateliersheilaamorim.com.br/' + (f'paginas-produtos/{cat}' if cat else '')
     ini = '/' if cat else '#topo'
     chips = ''.join(f'<button type="button" data-filtro="{c[0]}" aria-pressed="{"true" if c[0] == cat else "false"}">{c[1]}</button>' for c in CATS)
     ordem = sorted(P, key=lambda p: p[2] != cat) if cat else P
     cards = '\n        '.join(card(p, r, i < 4 and bool(cat)) for i, p in enumerate(ordem))
     dados = {p[0]: dict(nome=p[1], cat=p[2], fotos=p[3], ops=p[4], desc=p[5], med=p[6], inc=p[7], video=VIDEO.get(p[0]), ilus=p[0] in ILUSTRATIVA) for p in P}
+    S = 'https://ateliersheilaamorim.com.br/'
+    perg = FAQ_CAT[cat] if cat else [q for _, g in FAQ for q in g]
+    def prod(p):
+        pr = [v for _, v in p[4]]; foto = p[3][0] if p[3] else None
+        pagina_url = S + 'paginas-produtos/' + p[2] + '#' + p[0]
+        base = {"priceCurrency": "BRL", "availability": "https://schema.org/MadeToOrder", "url": pagina_url, "seller": {"@id": S + "#atelier"}}
+        of = {"@type": "Offer", "price": pr[0], **base} if min(pr) == max(pr) else {"@type": "AggregateOffer", "lowPrice": min(pr), "highPrice": max(pr), "offerCount": len(pr), **base}
+        return {"@type": "Product", "@id": S + '#' + p[0], "name": p[1] + " com nome bordado", "description": p[5] + " Inclui: " + p[7] + ".", "category": next(c[1] for c in CATS if c[0] == p[2]),
+                "brand": {"@type": "Brand", "name": "Atelier Sheila Amorim"}, **({"image": f"{S}img/v3/{foto}.webp"} if foto else {}), **({"size": p[6]} if p[6] else {}), "offers": of}
     ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "LocalBusiness", "name": "Atelier Sheila Amorim", "description": "Enxoval de bebê personalizado e bordado.", "image": "https://ateliersheilaamorim.com.br/img/sheila.jpg", "url": "https://ateliersheilaamorim.com.br/", "telephone": "+5522988241470", "sameAs": ["https://instagram.com/ateliersheilaamorim"]},
-        {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": {"@type": "Product", "name": p[1], "description": p[5], **({"image": f"https://ateliersheilaamorim.com.br/img/v3/{p[3][0]}.webp"} if p[3] else {}), "offers": {"@type": "AggregateOffer", "priceCurrency": "BRL", "lowPrice": min(v for _, v in p[4]), "highPrice": max(v for _, v in p[4]), "offerCount": len(p[4])}}} for i, p in enumerate(q for q in P if q[4][0][1] and (not cat or q[2] == cat))]}]}
+        {"@type": "LocalBusiness", "@id": S + "#atelier", "name": "Atelier Sheila Amorim", "url": S, "logo": S + "img/v3/sa.webp", "image": S + "img/sheila.jpg", "telephone": "+5522988241470", "priceRange": "R$ 15 a R$ 180",
+         "description": "Ateliê de enxoval de bebê personalizado, com o nome bordado em toalhas, fraldas, naninhas, mantas e peças escolares, feito sob encomenda.",
+         "address": {"@type": "PostalAddress", "addressLocality": "Rio de Janeiro", "addressRegion": "RJ", "addressCountry": "BR"}, "areaServed": [{"@type": "Country", "name": "Brasil"}], "paymentAccepted": "Pix, cartão de crédito",
+         "founder": {"@id": S + "#sheila"}, "sameAs": ["https://instagram.com/ateliersheilaamorim"], "knowsAbout": ["enxoval de bebê personalizado", "bordado eletrônico", "naninha personalizada", "toalha fralda bordada", "fralda de boca bordada", "presente para recém-nascido"],
+         "contactPoint": {"@type": "ContactPoint", "contactType": "Atendimento e pedidos", "telephone": "+5522988241470", "url": "https://wa.me/" + ZAP, "availableLanguage": "pt-BR"}},
+        {"@type": "Person", "@id": S + "#sheila", "name": "Sheila Amorim", "jobTitle": "Bordadeira", "image": S + "img/sheila.jpg", "worksFor": {"@id": S + "#atelier"}, "description": "Neta de costureira, trabalha com bordado eletrônico desde 2017."},
+        {"@type": "WebSite", "@id": S + "#site", "url": S, "name": "Atelier Sheila Amorim", "inLanguage": "pt-BR", "publisher": {"@id": S + "#atelier"}},
+        {"@type": "FAQPage", "@id": url + "#perguntas", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in perg]},
+        {"@type": "ItemList", "name": C[1] if C else "Catálogo", "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": prod(p)} for i, p in enumerate(q for q in P if q[4][0][1] and (not cat or q[2] == cat))]},
+        *([{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": S}, {"@type": "ListItem", "position": 2, "name": C[1], "item": url}]}] if C else
+          [{"@type": "VideoObject", "name": "O nome dele chegou antes", "description": "O kit do Bento, com necessaire, trocador e porta-fraldas bordados com o nome no Atelier Sheila Amorim.", "thumbnailUrl": S + "img/v3/filme.webp", "contentUrl": S + "img/v3/filme.mp4", "uploadDate": "2026-10-16T12:00:00-03:00", "duration": "PT51S"}])]}
     palco = f'<canvas width="1400" height="520" data-bordado="palco" role="img" aria-label="Nome bordado na fralda"></canvas><span class="agulha">{I["agulha"]}</span>'
     if cat:
         topo = f'''<section class="abre" id="topo">
@@ -105,14 +164,20 @@ def pagina(cat=None):
         <div class="palco">{palco}</div></div>
       <div class="hero-txt">
         <h1><span>Escreva o nome.</span> <span>A gente borda.</span></h1>
-        <p class="hero-sub">Enxoval feito sob encomenda pela Sheila, com o nome do seu bebê em cada peça.</p>
+        <p class="hero-sub">Enxoval de bebê personalizado, feito sob encomenda pela Sheila, com o nome em cada peça.</p>
         {campo(r)}
         <div class="hero-acoes"><a class="bt" href="#catalogo" data-cta>Escolher as peças</a>
         <button type="button" class="bt-txt" data-compartilhar hidden>Mandar para a família</button></div>
         <p class="nota">Simulação sobre uma peça real do ateliê. A letra e a cor você confirma com a Sheila.</p>
       </div>
     </section>'''
+    def combo(c):
+        cid, tit_c, txt, its = c; soma = sum(next(p for p in P if p[0] == i)[4][o][1] for i, o in its)
+        fs = ''.join(nomeavel(i, '') or f'<span class="nomeia"><img src="img/v3/{next(p for p in P if p[0] == i)[3][0]}-m.webp" alt="{e(next(p for p in P if p[0] == i)[1])}" loading="lazy"></span>' for i, _ in its)
+        nomes = [next(p for p in P if p[0] == i)[1].lower() + (' de boca' if i == 'fralda-luxo' else '') for i, _ in its]
+        return f'<li class="combo"><div class="combo-fotos n{len(its)}">{fs}</div><h3>{tit_c}</h3><p>{txt}</p><p class="combo-itens">{(", ".join(nomes[:-1]) + " e " + nomes[-1]).capitalize()}</p><button type="button" class="bt" data-combo="{cid}">Adicionar {"as duas" if len(its) == 2 else "as três"} por {rs(soma)}</button></li>'
     meio = '' if cat else f'''
+    <section class="combos" id="combinacoes"><h2>Não sabe por onde começar?</h2><ul>{"".join(combo(c) for c in COMBOS)}</ul></section>
     <section class="filme" id="filme">
       <div class="filme-in">
         <div class="filme-quadro"><video playsinline preload="none" poster="img/v3/filme.webp" data-filme><source src="img/v3/filme.mp4" type="video/mp4"></video>
@@ -123,18 +188,40 @@ def pagina(cat=None):
           <p class="filme-kit">No filme: <a href="#necessaire" data-abrir="necessaire">necessaire</a> e <a href="#trocador" data-abrir="trocador">trocador</a> da linha Organização.</p></div>
       </div>
     </section>
+    <section class="atelie" id="atelier">
+      <div class="atelie-foto"><img src="img/v3/sheila.webp" width="640" height="640" alt="Sheila Amorim sorrindo ao lado da máquina de bordar, com uma parede de linhas coloridas" loading="lazy"></div>
+      <div class="atelie-txt"><h2>Cresci ouvindo máquina de costura. Hoje a minha borda o nome do seu bebê.</h2>
+        <p class="atelie-abre">Sou a Sheila, neta de costureira. O som da máquina e o cheiro de tecido novo fazem parte da minha vida desde pequena.</p>
+        <p>Em 2017, morando em São Pedro da Aldeia, descobri o bordado eletrônico. Começou como curiosidade, virou amor e virou profissão.</p>
+        <p>Hoje, no meu ateliê na Tijuca, cada peça começa do mesmo jeito: uma conversa e um nome. Você não fala com robô nem com central de atendimento. Fala comigo, que combino cada detalhe e cuido do seu pedido até o envio.</p>
+        <p>Daqui já saiu presente encomendado do Japão para uma amiga em São Paulo. O próximo pode levar o nome que você escolheu.</p>
+        <canvas class="assina" width="900" height="334" data-assina role="img" aria-label="Sheila, bordado em linha amarela"></canvas>
+        {zap("Oi Sheila! Vim pelo site, li a sua história e quero encomendar um enxoval.", "Conversar com a Sheila", "bt", "atelie")}</div></section>
     <section class="vozes" id="feedbacks"><h2>Quem recebeu, conta.</h2>
       <ul class="prints" tabindex="0" aria-label="Depoimentos de clientes">{"".join(f'<li><button type="button" data-print="img/depoimentos/dep-{n}.webp"><img src="img/depoimentos/dep-{n}.webp" alt="{e(t)}" loading="lazy"></button></li>' for n, t in DEPO)}</ul>
+    </section>
+    <section class="quem" id="para-quem-e"><h2>É para você?</h2>
+      <div class="quem-in"><div class="quem-sim"><h3>Sim, se você</h3><ul>
+          <li><strong>Quer o nome do bebê, e não o de uma coleção.</strong> Cada peça é bordada depois do seu pedido.</li>
+          <li><strong>Vai dar um presente e não quer repetir.</strong> Ninguém mais vai chegar ao chá com o mesmo.</li>
+          <li><strong>Gosta de falar com quem faz.</strong> Tema, letra e cor são decididos em conversa, com fotos.</li>
+          <li><strong>Prefere poucas peças que ficam.</strong> As que você guarda depois que o bebê cresce.</li></ul></div>
+        <div class="quem-nao"><h3>Talvez não, se você</h3><ul>
+          <li><strong>Precisa para esta semana.</strong> A produção leva cerca de 15 a 20 dias úteis.</li>
+          <li><strong>Procura o menor preço da internet.</strong> Peça feita uma a uma não compete com a de fábrica.</li>
+          <li><strong>Quer uniforme ou logo de empresa.</strong> O ateliê só faz enxoval e peças infantis.</li></ul>
+          <p>Ficou em dúvida? Pergunte. A conversa não custa nada.</p></div></div>
     </section>'''
-    atelie = '' if cat else f'''
-    <section class="atelie" id="atelier"><img src="img/v3/sheila.webp" width="640" height="640" alt="Sheila Amorim sorrindo ao lado da máquina de bordar, com uma parede de linhas coloridas" loading="lazy">
-      <div><h2>Oi, eu sou a Sheila.</h2><p>Neta de costureira, cresci com o som da máquina. Em 2017 descobri o bordado eletrônico, e o que era curiosidade virou amor e profissão.</p><p>Faço cada peça sob encomenda, com atenção a cada detalhe. E quem responde o WhatsApp também sou eu.</p>
-      {zap("Oi Sheila! Vim pelo site e quero saber mais sobre o enxoval personalizado.", "Conversar com a Sheila", "bt bt-claro", "atelie")}</div></section>'''
+    if cat:
+        faq = f'<section class="faq" id="perguntas"><div class="faq-lado"><h2>Perguntas sobre {e(C[1].lower())}</h2><p>Mais dúvidas sobre pagamento, desenho e entrega? <a href="/#perguntas">Veja todas as perguntas</a>.</p></div><div class="faq-lista"><div>{faq_html(perg, True)}</div></div></section>'
+    else:
+        faq = f'''<section class="faq" id="perguntas"><div class="faq-lado"><h2>Pode perguntar.</h2><p>Respostas diretas, para você decidir com calma.</p>{zap("Oi Sheila! Vim pelo site e tenho uma dúvida: ", "Fazer outra pergunta", "bt", "faq")}</div>
+      <div class="faq-lista">{"".join(f"<div><h3>{g}</h3>{faq_html(q, i == 0)}</div>" for i, (g, q) in enumerate(FAQ))}</div></section>'''
     return f'''<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{e(tit)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}"><meta name="theme-color" content="#FFFFFF">
+  <title>{e(tit)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}"><meta name="theme-color" content="#FFFFFF"><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"><meta name="author" content="Sheila Amorim">
   <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="Atelier Sheila Amorim"><meta property="og:title" content="{e(tit)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="https://ateliersheilaamorim.com.br/img/v3/compartilhar.jpg"><meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="{r}img/v3/sa.webp"><link rel="preload" href="{r}fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{r}fonts/lobster.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{r}css/site.css?{V}">
@@ -143,18 +230,21 @@ def pagina(cat=None):
 <body data-raiz="{r}" data-cat="{cat or ''}">
   <a class="pular" href="#catalogo">Ir para o catálogo</a>
   <header class="barra"><a class="marca" href="{ini}"><img src="{r}img/v3/sa.webp" alt="" width="26" height="35">Atelier Sheila Amorim</a>
-    <nav aria-label="Principal"><a href="#catalogo">Catálogo</a><a href="{'/' if cat else ''}#filme">Filme</a><a href="#como-pedir">Como pedir</a><a href="{'/' if cat else ''}#atelier">A Sheila</a></nav>
+    <nav aria-label="Principal"><a href="#catalogo">Catálogo</a><a href="{'/' if cat else ''}#filme">Filme</a><a href="#como-pedir">Como pedir</a><a href="{'/' if cat else ''}#atelier">A Sheila</a><a href="#perguntas">Dúvidas</a></nav>
     <button type="button" class="abre-lista" data-lista>{I["lista"]}<span>Minha lista</span><b data-n hidden>0</b></button></header>
+  <p class="recesso" data-ate="2027-01-11" hidden>Ateliê em recesso até 10 de janeiro. Envie sua lista: a Sheila responde na volta.</p>
   <main>
     {topo}
     <section class="catalogo" id="catalogo">
       <div class="cat-topo"><h2 data-titulo>O que vamos bordar primeiro?</h2>
         <label class="busca">{I["busca"]}<span class="so-leitor">Buscar peça</span><input type="search" placeholder="Buscar peça" data-busca></label></div>
       <div class="filtros" role="group" aria-label="Filtrar por categoria"><button type="button" data-filtro="" aria-pressed="{"false" if cat else "true"}">Tudo</button>{chips}</div>
-      <ul class="pecas">
+      <p class="vivo" data-vivo hidden></p>
+      <ul class="pecas{"" if cat else " curto"}">
         {cards}
         <li class="desenho"><h3>E o desenho?</h3><p>Monte a lista e a Sheila envia pelo WhatsApp as fotos dos bordados que combinam com ela.</p></li>
       </ul>
+      <button type="button" class="bt mais-pecas" data-todas>Ver todas as {len(P)} peças</button>
       <p class="vazio" data-vazio hidden>Nenhuma peça com esse nome. <button type="button" class="bt-txt" data-limpar>Ver todas as peças</button></p>
     </section>{meio}
     <section class="pedir" id="como-pedir"><h2>Do nome à sua porta</h2>
@@ -162,13 +252,13 @@ def pagina(cat=None):
         <li><h3>Escolha o desenho</h3><p>A Sheila manda as fotos dos bordados e vocês acertam tema, letra e cores.</p></li>
         <li><h3>Pague o sinal</h3><p>50% para começar, no Pix ou cartão. O restante só no envio.</p></li>
         <li><h3>Receba em casa</h3><p>Correios ou transportadora, para todo o Brasil e exterior. O frete é calculado na conversa.</p></li></ol>
-      <p class="prazo"><span>Pagando o sinal hoje, a previsão é ficar pronto</span> <strong data-prazo>de 20 a 30 dias úteis</strong> <small>São 20 a 30 dias úteis de produção, sem contar feriados. Tem data marcada? Avise no pedido.</small></p>
-      <div class="duvidas"><details><summary>O bordado do nome está incluído?</summary><p>Sim, no valor de cada peça. A exceção é a toalha lúdica, em que o nome é cobrado à parte.</p></details>
-        <details><summary>Posso encomendar para presente?</summary><p>Pode. Avise a Sheila na conversa e informe o endereço de quem vai receber.</p></details>
-        <details><summary>Vocês bordam uniformes ou logos de empresa?</summary><p>Não. O ateliê faz somente enxoval e peças infantis personalizadas.</p></details></div>
-    </section>{atelie}
+      <p class="prazo"><strong>Pronto em cerca de 15 a 20 dias úteis</strong> <small>contados do recebimento do sinal. Tem data marcada, como chá de bebê ou maternidade? Avise antes de fechar.</small></p>
+    </section>
+    {faq}
   </main>
-  <footer class="rodape"><p class="rod-marca">Atelier Sheila Amorim</p><p>Tijuca, Rio de Janeiro</p><p>{zap("Oi Sheila! Vim pelo site e quero saber mais sobre o enxoval personalizado.", "(22) 98824-1470", "rod-link", "rodape")} <a class="rod-link" href="https://instagram.com/ateliersheilaamorim" target="_blank" rel="noopener">@ateliersheilaamorim</a></p></footer>
+  <footer class="rodape"><div><p class="rod-marca">Atelier Sheila Amorim</p><p>Enxoval de bebê bordado com nome.<br>Tijuca, Rio de Janeiro. Envio para todo o Brasil.</p></div>
+    <nav aria-label="Categorias"><ul>{"".join(f'<li><a href="/paginas-produtos/{c[0]}">{c[1]}</a></li>' for c in CATS)}</ul></nav>
+    <div class="redes"><a href="https://wa.me/{ZAP}?text={quote("Oi Sheila! Vim pelo site e quero saber mais sobre o enxoval personalizado.")}" target="_blank" rel="noopener" data-zap="rodape" aria-label="Conversar no WhatsApp">{I["zap"]}</a><a href="https://instagram.com/ateliersheilaamorim" target="_blank" rel="noopener" aria-label="Ver o Instagram @ateliersheilaamorim">{I["insta"]}</a></div></footer>
   <button type="button" class="fita" data-lista hidden><span data-fita-n></span><strong data-fita-total></strong><span class="fita-ver">Ver lista</span></button>
   <dialog class="folha" id="folha" aria-labelledby="f-nome"></dialog>
   <dialog class="folha gaveta" id="gaveta" aria-labelledby="g-tit"></dialog>
@@ -176,10 +266,31 @@ def pagina(cat=None):
   <div class="aviso" role="status" aria-live="polite"></div>
   <template id="ic">{''.join(f'<i data-i="{k}">{v}</i>' for k, v in I.items() if k in ("zap", "mais", "x"))}</template>
   <script type="application/json" id="dados">{json.dumps(dados, ensure_ascii=False)}</script>
+  <script type="application/json" id="combos">{json.dumps({c[0]: c[3] for c in COMBOS})}</script>
   <script src="{r}js/bordado.js?{V}"></script><script src="{r}js/site.js?{V}"></script>
 </body>
 </html>
 '''
 open('index.html', 'w', encoding='utf-8', newline='\n').write(pagina())
 for c in CATS: open(f'paginas-produtos/{c[0]}.html', 'w', encoding='utf-8', newline='\n').write(pagina(c[0]))
+S = 'https://ateliersheilaamorim.com.br/'
+L = ['# Atelier Sheila Amorim', '', '> Ateliê de enxoval de bebê personalizado na Tijuca, Rio de Janeiro. Sheila Amorim borda o nome da criança em toalhas, fraldas, naninhas, mantas, necessaires e peças escolares, sob encomenda, com envio para todo o Brasil e exterior.', '',
+     '- Pedidos e atendimento: WhatsApp +55 22 98824-1470 (https://wa.me/' + ZAP + ')', '- Instagram: https://instagram.com/ateliersheilaamorim', '- Produção: cerca de 15 a 20 dias úteis após o recebimento do sinal', '- Pagamento: 50% de sinal e o restante no envio, por Pix ou cartão de crédito', '- O preço inclui o bordado do nome, exceto na toalha lúdica', '', '## Catálogo e preços', '']
+for c in CATS:
+    L += [f'### [{c[1]}]({S}paginas-produtos/{c[0]})', '']
+    for p in (q for q in P if q[2] == c[0]):
+        pr = '; '.join((o + ': ' if o else '') + (rs(v) if v else 'sob consulta') for o, v in p[4])
+        L.append(f'- {p[1]}: {pr}.' + (f' {p[6]}.' if p[6] else '') + f' Inclui: {p[7]}.')
+    L.append('')
+L += ['## Perguntas frequentes', '']
+for _, g in FAQ:
+    for q, a in g: L += [f'### {q}', '', a, '']
+open('llms.txt', 'w', encoding='utf-8', newline='\n').write('\n'.join(L))
+IAS = ['OAI-SearchBot', 'ChatGPT-User', 'GPTBot', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Bingbot']
+open('robots.txt', 'w', encoding='utf-8', newline='\n').write('# Buscadores e assistentes de IA podem ler e citar o site\n' + ''.join(f'User-agent: {i}\n' for i in IAS) + 'User-agent: *\nAllow: /\n\nSitemap: ' + S + 'sitemap.xml\n')
+def sm(u, ps, extra=''):
+    im = ''.join(f'<image:image><image:loc>{S}img/v3/{f}.webp</image:loc></image:image>' for p in ps for f in p[3])
+    return f'  <url><loc>{S}{u}</loc><lastmod>2026-12-20</lastmod>{im}{extra}</url>\n'
+filme = f'<video:video><video:thumbnail_loc>{S}img/v3/filme.webp</video:thumbnail_loc><video:title>O nome dele chegou antes</video:title><video:description>O kit do Bento, bordado com o nome no Atelier Sheila Amorim.</video:description><video:content_loc>{S}img/v3/filme.mp4</video:content_loc><video:duration>51</video:duration></video:video>'
+open('sitemap.xml', 'w', encoding='utf-8', newline='\n').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n' + sm('', [], filme) + ''.join(sm('paginas-produtos/' + c[0], [p for p in P if p[2] == c[0]]) for c in CATS) + '</urlset>\n')
 print(len(P), 'peças;', 1 + len(CATS), 'páginas')

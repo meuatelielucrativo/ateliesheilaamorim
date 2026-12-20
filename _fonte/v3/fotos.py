@@ -27,7 +27,7 @@ F = {
  'naninha-3': ('NANINHA-05.jpeg', (0, .05, 1, .80)), 'naninha-4': ('NANINHA-03.jpeg', (0, .12, 1, .87)),
  'touca-1': ('TOUCA-RN.jpeg', (.12, .16, .92, .62)),
  'babador-1': ('BABADOR-01.jpeg', (0, .12, 1, .87)), 'babador-2': ('BABADOR-02.jpeg', (0, .10, 1, .85)),
- 'tag-1': ('CHAVEIRO-04.jpeg', (.10, .02, .86, 1)), 'tag-2': ('CHAVEIRO-01.JPEG', (.22, 0, .76, 1)),
+ 'tag-1': ('CHAVEIRO-01.JPEG', (.10, 0, .64, 1)), 'tag-2': ('CHAVEIRO-05.jpeg', (.17, .22, .74, 1)),
  'batismo-1': ('TOALHA-BATISMO-02.jpeg', (0, 0, 1, 1)),
  'necessaire-1': ('NECESSAIRE-BABY-BASIC-01.JPEG', (0, .08, 1, .83)), 'necessaire-2': ('NECESSAIRE-BABY-BASIC-02.JPEG', (0, 0, 1, 1)),
  'saquinho-1': ('ORGANIZADOR-01.JPEG', (.18, 0, .74, 1)), 'organizador-1': ('ORGANIZADOR-031.JPEG', (.22, 0, .73, 1)),

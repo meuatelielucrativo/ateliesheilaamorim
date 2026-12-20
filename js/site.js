@@ -6,6 +6,7 @@
   var calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var ic = function (n) { return $('#ic').content.querySelector('[data-i=' + n + ']').innerHTML; };
   var rs = function (v) { return 'R$ ' + v.toFixed(2).replace('.', ','); };
+  var C = JSON.parse(document.getElementById('combos').textContent);
   var le = function (k, p) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? p : v; } catch (e) { return p; } };
   var guarda = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
@@ -35,13 +36,32 @@
     if (cta) cta.textContent = t ? 'Escolher as peças de ' + t : 'Escolher as peças';
     if (cp) cp.hidden = !t;
     palco.setAttribute('aria-label', t ? t + ' bordado em linha ' + Bordado.LINHAS[linha].nome : 'Fralda sem nome');
-    retalhos(); ultimo = t;
-    Bordado.bordar(palco, t, { linha: linha, animar: animar && !calmo, agulha: agulha });
+    retalhos(); ultimo = t; nomeia();
+    var f = Bordado.bordar(palco, t, { linha: linha, animar: animar && !calmo, agulha: agulha });
+    if (typeof fotografa === 'function' && f) f.then(fotografa);
   }
   function demonstra(i) {                         // até alguém escrever, o site borda nomes que já saíram do ateliê
     if (mexeu) return;
     Bordado.bordar(palco, NOMES[i][0], { linha: NOMES[i][1], animar: !calmo, agulha: agulha }).then(function () {
       if (!calmo && i < NOMES.length - 1) setTimeout(function () { demonstra(i + 1); }, 2300);
+    });
+  }
+  // com um nome escrito, as fotos do catálogo trocam o nome bordado pelo da visitante
+  var vez = 0, olho = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (x) { if (x.isIntersecting && x.target._vez !== vez) borda(x.target, true); });
+  }, { threshold: .3, rootMargin: '0px 0px -8% 0px' }) : null;
+  function borda(n, animar) {
+    n._vez = vez; var t = nome.trim(), l = $('.limpa', n); if (!t || !l) return;
+    function vai() { if (!nome.trim()) return; l.hidden = false; n.classList.add('com-nome'); Bordado.bordar($('canvas', n), nome.trim(), { linha: linha, animar: animar && !calmo }); }
+    if (l.src) vai(); else { l.onload = vai; l.src = l.dataset.limpa; }
+  }
+  function nomeia() {
+    vez++; var t = nome.trim(), v = $('[data-vivo]');
+    v.hidden = !t; v.textContent = t ? 'Veja o nome ' + t + ' nas peças. É uma simulação: letra, cor e posição você combina com a Sheila.' : '';
+    document.body.classList.toggle('tem-nome', !!t);
+    $$('.nomeia[data-nomeia]').forEach(function (n) {
+      if (!t) { n.classList.remove('com-nome'); $('.limpa', n).hidden = true; return; }
+      if (olho) { olho.unobserve(n); olho.observe(n); } else borda(n, false);
     });
   }
   var esp;
@@ -67,9 +87,36 @@
   if (comp) comp.addEventListener('click', function () {
     var u = location.origin + '/?nome=' + encodeURIComponent(nome.trim()) + '&linha=' + linha, t = 'Olha o nome ' + nome.trim() + ' bordado!';
     mede('compartilhou_nome');
-    if (navigator.share) navigator.share({ title: t, text: t, url: u }).catch(function () {});
+    if (navigator.share) {
+      var d = { title: t, text: t + ' ' + u };
+      if (retrato && navigator.canShare && navigator.canShare({ files: [retrato] })) d.files = [retrato]; else { d.text = t; d.url = u; }
+      navigator.share(d).catch(function () {});
+    }
     else navigator.clipboard.writeText(u).then(function () { avisa('Link copiado'); }, function () { window.prompt('Copie o link', u); });
   });
+
+  // imagem no formato do Stories com o nome bordado, pronta antes do toque
+  var retrato = null;
+  function fotografa() {
+    var im = $('.hero-foto>img'); retrato = null; if (!im || !nome.trim() || !navigator.share) return;
+    var n = nome.trim(), c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+    (im.decode ? im.decode() : Promise.resolve()).then(function () { return document.fonts.load('700 60px Gabarito'); }).then(function () {
+      if (n !== nome.trim()) return;
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 1080, 1920); x.drawImage(im, -20, 0, 1140, 1520);
+      x.save(); x.translate(-20 + 1140 * .475, 1520 * .315); x.rotate(-.014); x.drawImage(palco, -433, -161, 866, 322); x.restore();
+      x.fillStyle = '#A9BDEB'; x.fillRect(0, 1480, 1080, 440); x.fillStyle = '#fff'; for (var ly = 0; ly < 13; ly++) for (var lx = 0; lx < 33; lx++) { x.beginPath(); x.arc(lx * 34 + (ly % 2 ? 17 : 0), 1500 + ly * 34, 4, 0, 7); x.fill(); } x.beginPath(); x.roundRect(110, 1560, 860, 250, 20); x.fill(); x.fillStyle = '#1E295C'; x.textAlign = 'center';
+      x.font = '700 60px Gabarito'; x.fillText('Escreva o nome do seu bebê', 540, 1675); x.font = '600 40px Gabarito'; x.fillText('ateliersheilaamorim.com.br', 540, 1750);
+      c.toBlob(function (b) { if (b && n === nome.trim()) retrato = new File([b], 'nome-bordado.jpg', { type: 'image/jpeg' }); }, 'image/jpeg', .88);
+    }).catch(function () {});
+  }
+
+  // assinatura bordada quando a dobra da Sheila aparece
+  var ass = $('[data-assina]');
+  if (ass) { var as = function () { Bordado.bordar(ass, 'Sheila', { linha: 'margarida', animar: !calmo }); };
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { o.disconnect(); as(); } }, { threshold: .6 }).observe(ass); else as(); }
+
+  // aviso de recesso: some sozinho na data
+  var rec = $('.recesso'); if (rec) rec.hidden = new Date() >= new Date(rec.dataset.ate + 'T00:00:00-03:00');
 
   // ---------- catálogo ----------
   var filtro = document.body.dataset.cat, busca = $('[data-busca]');
@@ -83,8 +130,10 @@
     $$('[data-filtro]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.filtro === filtro); });
     $('[data-vazio]').hidden = n > 0;
   }
-  $$('[data-filtro]').forEach(function (b) { b.addEventListener('click', function () { filtro = b.dataset.filtro; filtra(); }); });
-  busca.addEventListener('input', function () { if (busca.value) filtro = ''; filtra(); });
+  var inteira = function () { $('.pecas').classList.remove('curto'); };
+  $('[data-todas]').addEventListener('click', function () { inteira(); $$('.peca')[12].querySelector('a').focus({ preventScroll: true }); });
+  $$('[data-filtro]').forEach(function (b) { b.addEventListener('click', function () { filtro = b.dataset.filtro; inteira(); filtra(); }); });
+  busca.addEventListener('input', function () { if (busca.value) { filtro = ''; inteira(); } filtra(); });
   $('[data-limpar]').addEventListener('click', function () { busca.value = ''; filtro = ''; filtra(); });
   filtra();
 
@@ -110,20 +159,22 @@
     var im = R + 'img/v3/';
     var m = (p.video ? ['<video muted loop playsinline ' + (calmo ? 'controls' : 'autoplay') + ' src="' + im + p.video + '.mp4" poster="' + im + p.video + '-capa.webp"></video>'] : [])
       .concat(p.fotos.map(function (f, i) { return '<img src="' + im + f + '.webp" alt="' + p.nome + ', foto ' + (i + 1) + '">'; }));
+    var viva = nome.trim() && $('.peca[data-id="' + id + '"] .nomeia');
+    if (viva) { var q = viva.cloneNode(true); q.classList.remove('com-nome'); m.unshift(q.outerHTML); }
     if (!m.length) m = ['<span class="retalho"><canvas width="900" height="334" data-bordado></canvas></span>'];
     folha.innerHTML = X + '<div class="f-grade"><div class="f-midia"><div class="f-fotos" tabindex="0" aria-label="Fotos">' + m.join('') + '</div>' +
       (m.length > 1 ? '<span class="f-pos">1 de ' + m.length + '</span>' : '') + (p.ilus ? '<span class="ilus">Imagem ilustrativa</span>' : '') + '</div>' +
       '<form class="f-txt"><h2 id="f-nome">' + p.nome + '</h2><p class="f-preco">' + valor(p.ops[0][1]) + '</p><p>' + p.desc + '</p>' +
       (p.ops.length > 1 ? '<div class="f-ops" role="radiogroup" aria-label="Opções">' + p.ops.map(function (o, i) { return '<label><input type="radio" name="op" value="' + i + '"' + (i ? '' : ' checked') + '>' + o[0] + '</label>'; }).join('') + '</div>' : '') +
       '<dl>' + (p.med ? '<div><dt>Medida</dt><dd>' + p.med + '</dd></div>' : '') + '<div><dt>Inclui</dt><dd>' + p.inc + '</dd></div></dl>' +
-      (nome.trim() && p.fotos.length ? '<span class="etiqueta"><canvas width="900" height="334" data-bordado></canvas></span>' : '') +
+      (nome.trim() && p.fotos.length && !viva ? '<span class="etiqueta"><canvas width="900" height="334" data-bordado></canvas></span>' : '') +
       '<button class="bt">Adicionar à lista</button></form></div>';
     var f = $('form', folha), fx = $('.f-fotos', folha), pos = $('.f-pos', folha);
     var op = function () { var r = $('[name=op]:checked', f); return r ? +r.value : 0; };
     f.addEventListener('change', function () { $('.f-preco', folha).textContent = valor(p.ops[op()][1]); });
     f.addEventListener('submit', function (e) { e.preventDefault(); junta(id, op()); folha.close(); });
     if (pos) fx.addEventListener('scroll', function () { pos.textContent = Math.round(fx.scrollLeft / fx.clientWidth) + 1 + ' de ' + m.length; }, { passive: true });
-    retalhos(folha); mostra(folha); folha.scrollTop = 0; mede('ver_produto', { item: p.nome });
+    retalhos(folha); mostra(folha); if (viva) borda($('.nomeia', folha), true); folha.scrollTop = 0; mede('ver_produto', { item: p.nome });
   }
 
   // ---------- lista ----------
@@ -146,6 +197,10 @@
     salva(); avisa(D[id].nome + ' na lista'); mede('adicionar_lista', { produto: D[id].nome });
     var b = $('.abre-lista'); b.classList.remove('pula'); void b.offsetWidth; b.classList.add('pula');
     var m = $('[data-mais="' + id + '"]'); m.classList.add('ok'); setTimeout(function () { m.classList.remove('ok'); }, 900);
+  }
+  function juntaCombo(k) {
+    C[k].forEach(function (i) { var x = lista.filter(function (l) { return l.id === i[0] && l.op === i[1]; })[0]; if (x) x.q++; else lista.push({ id: i[0], op: i[1], q: 1 }); });
+    salva(); mede('adicionar_combo', { combo: k }); desenhaLista(); mostra(gaveta);
   }
   function desenhaLista() {
     if (!lista.length) {
@@ -186,10 +241,11 @@
   function avisa(t) { var a = $('.aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(ta); ta = setTimeout(function () { a.classList.remove('on'); }, 1900); }
 
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-abrir],[data-mais],[data-lista],[data-print],[data-play],[data-zap]'); if (!t) return;
+    var t = e.target.closest('[data-abrir],[data-mais],[data-combo],[data-lista],[data-print],[data-play],[data-zap]'); if (!t) return;
     var d = t.dataset;
     if (d.abrir) { e.preventDefault(); abre(d.abrir); }
     else if (d.mais) { if (D[d.mais].ops.length > 1) abre(d.mais); else junta(d.mais, 0); }
+    else if (d.combo) juntaCombo(d.combo);
     else if ('lista' in d) { desenhaLista(); mostra(gaveta); }
     else if (d.print) { var im = $('img', amp); im.src = d.print; im.alt = $('img', t).alt; mostra(amp); }
     else if ('play' in d) {
@@ -202,11 +258,6 @@
   });
   var fil = $('[data-filme]');
   if (fil) fil.addEventListener('ended', function () { fil.controls = false; fil.parentNode.classList.remove('tocando'); fil.load(); });
-
-  // ---------- previsão de entrega ----------
-  function uteis(n) { var d = new Date(); while (n) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n--; } return d; }
-  var a = uteis(20), b = uteis(30), M = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-  $('[data-prazo]').textContent = 'entre ' + a.getDate() + (a.getMonth() === b.getMonth() ? '' : ' de ' + M[a.getMonth()]) + ' e ' + b.getDate() + ' de ' + M[b.getMonth()];
 
   salva();
   if (D[location.hash.slice(1)]) abre(location.hash.slice(1));
