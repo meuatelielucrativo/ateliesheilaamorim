@@ -1,93 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
-  <!-- Pagina principal -->
-  <url>
-    <loc>https://ateliersheilaamorim.com.br/</loc>
-    <lastmod>2026-05-24</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-
-  <!-- Galeria de temas de bordado -->
-  <url>
-    <loc>https://ateliersheilaamorim.com.br/temas.html</loc>
-    <lastmod>2026-05-24</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- Categorias de produto -->
-  <url>
-    <loc>https://ateliersheilaamorim.com.br/paginas-produtos/fraldas.html</loc>
-    <lastmod>2026-05-24</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <url>
-    <loc>https://ateliersheilaamorim.com.br/paginas-produtos/banho.html</loc>
-    <lastmod>2026-05-24</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <url>
-    <loc>https://ateliersheilaamorim.com.br/paginas-produtos/soninho.html</loc>
-    <lastmod>2026-05-24</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <url>
-    <loc>https://ateliersheilaamorim.com.br/paginas-produtos/organizacao.html</loc>
-    <lastmod>2026-05-24</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <url>
-    <loc>https://ateliersheilaamorim.com.br/paginas-produtos/acessorios.html</loc>
-    <lastmod>2026-05-24</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <url>
-    <loc>https://ateliersheilaamorim.com.br/paginas-produtos/escolar.html</loc>
-    <lastmod>2026-05-24</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <!-- Pagina-produto em detalhe (bandeira) -->
-  <url>
-    <loc>https://ateliersheilaamorim.com.br/paginas-produtos/toalha-fralda.html</loc>
-    <lastmod>2026-09-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <!-- Paginas institucionais -->
-  <url>
-    <loc>https://ateliersheilaamorim.com.br/ajuda.html</loc>
-    <lastmod>2026-09-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-
-  <url>
-    <loc>https://ateliersheilaamorim.com.br/atelier.html</loc>
-    <lastmod>2026-09-12</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.5</priority>
-  </url>
-
-  <url>
-    <loc>https://ateliersheilaamorim.com.br/feedbacks.html</loc>
-    <lastmod>2026-09-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url><loc>https://ateliersheilaamorim.com.br/</loc><lastmod>2026-12-20</lastmod><video:video><video:thumbnail_loc>https://ateliersheilaamorim.com.br/img/v3/filme.webp</video:thumbnail_loc><video:title>O nome dele chegou antes</video:title><video:description>O kit do Bento, bordado com o nome no Atelier Sheila Amorim.</video:description><video:content_loc>https://ateliersheilaamorim.com.br/img/v3/filme.mp4</video:content_loc><video:duration>51</video:duration></video:video></url>
+  <url><loc>https://ateliersheilaamorim.com.br/paginas-produtos/banho</loc><lastmod>2026-12-20</lastmod><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/toalha-fralda-1.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/toalha-fralda-2.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/toalha-fralda-3.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/toalha-ludica-1.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/toalha-ludica-2.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/roupao-1.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/toalha-simples-1.webp</image:loc></image:image></url>
+  <url><loc>https://ateliersheilaamorim.com.br/paginas-produtos/soninho</loc><lastmod>2026-12-20</lastmod><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/manta-1.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/cueiro-1.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/cueiro-2.webp</image:loc></image:image></url>
+  <url><loc>https://ateliersheilaamorim.com.br/paginas-produtos/fraldas</loc><lastmod>2026-12-20</lastmod><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/fralda-luxo-1.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/fralda-luxo-2.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/fralda-basica-1.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/fralda-basica-2.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/babita-1.webp</image:loc></image:image></url>
+  <url><loc>https://ateliersheilaamorim.com.br/paginas-produtos/acessorios</loc><lastmod>2026-12-20</lastmod><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/naninha-1.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/naninha-2.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/naninha-3.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/naninha-4.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/babador-1.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/babador-2.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/batismo-1.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/touca-1.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/tag-1.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/tag-2.webp</image:loc></image:image></url>
+  <url><loc>https://ateliersheilaamorim.com.br/paginas-produtos/organizacao</loc><lastmod>2026-12-20</lastmod><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/trocador-1.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/necessaire-1.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/necessaire-2.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/saquinho-1.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/organizador-1.webp</image:loc></image:image></url>
+  <url><loc>https://ateliersheilaamorim.com.br/paginas-produtos/escolar</loc><lastmod>2026-12-20</lastmod><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/toalhinha-1.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/toalhinha-2.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/higiene-1.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/estojo-1.webp</image:loc></image:image><image:image><image:loc>https://ateliersheilaamorim.com.br/img/v3/kit-saquinhos-1.webp</image:loc></image:image></url>
 </urlset>
