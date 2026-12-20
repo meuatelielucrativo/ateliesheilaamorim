@@ -124,12 +124,35 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .filme-txt .bt-claro{background:var(--margarida)}
 .filme-txt>.filme-kit{margin:22px 0 0}
 
-.vozes{padding:72px 0 40px}
+.vozes{padding:72px 0 40px;overflow:hidden}
 .vozes h2{padding:0 var(--lado)}
 .prints{display:flex;gap:18px;margin-top:34px;padding:8px var(--lado) 24px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--poa) transparent}
 .prints li{flex:none;scroll-snap-align:center}
 .prints button{display:block}
 .prints img{height:min(460px,62vh);width:auto;max-width:none;border-radius:8px}
+.corda,.pregador{display:none}
+/* varal: o js posiciona cada print sobre a corda e faz balançar */
+.solto{position:relative;margin-top:14px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.solto.puxando{cursor:grabbing}
+.solto .corda{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.corda path{fill:none;stroke:var(--linha);stroke-width:2.5;stroke-linecap:round}
+.solto .prints{display:block;margin:0;padding:0;overflow:visible}
+.solto .prints li{position:absolute;left:0;top:0;width:var(--larg);margin-left:calc(var(--larg)/-2);transform-origin:50% 0;will-change:transform}
+.solto .prints button{width:100%;margin-top:16px;padding:8px;background:#fff;border-radius:6px;box-shadow:0 10px 26px -10px rgba(30,41,92,.34),0 0 0 1px var(--risco)}
+.solto .prints img{width:100%;height:auto;max-width:none;max-height:none;border-radius:3px;-webkit-user-drag:none}
+.solto .pregador{display:block;position:absolute;z-index:1;left:50%;top:-12px;width:14px;height:44px;margin-left:-7px;border-radius:4px 4px 6px 6px;background:linear-gradient(90deg,var(--margarida) 44%,var(--linha) 44% 54%,var(--margarida) 54%);box-shadow:0 2px 4px rgba(30,41,92,.3)}
+.solto .pregador::after{content:"";position:absolute;left:-1px;right:-1px;top:14px;height:4px;border-radius:2px;background:var(--linha)}
+.frase{padding:6px 20px 0;text-align:center}
+.frase p{display:grid;place-items:center;min-height:2.5em;max-width:24ch;margin:0 auto;font:700 clamp(1.625rem,3vw,2.375rem)/1.2 var(--tit);color:var(--linha);text-wrap:balance;transition:opacity .5s cubic-bezier(.4,0,.2,1),transform .5s cubic-bezier(.4,0,.2,1)}
+.frase p.sai{opacity:0;transform:translateY(10px);transition-duration:.35s;transition-timing-function:cubic-bezier(.3,0,1,1)}
+.varal-pe{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:18px;color:var(--linha)}
+.varal-pe button{display:flex;align-items:center;justify-content:center;gap:12px;min-width:48px;height:48px;border-radius:999px;color:inherit}
+.varal-pe svg{width:24px;height:24px;flex:none}
+.costura{padding:0 14px}
+.costura span,.costura i{display:block;height:3px;background:repeating-linear-gradient(90deg,var(--risco) 0 10px,transparent 10px 16px)}
+.costura span{width:122px}
+.costura i{width:100%;background:repeating-linear-gradient(90deg,var(--linha) 0 10px,transparent 10px 16px);clip-path:inset(0 100% 0 0)}
+.costura .i-toca,.parado .i-pausa{display:none}.parado .i-toca{display:inline}
 
 .pedir{padding:72px var(--lado) 88px}
 .pedir ol{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-top:44px}
@@ -175,7 +198,9 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .atelie h2{color:#fff;font-size:clamp(2.3rem,4.3vw,4rem)}
 .atelie p{margin-top:22px;max-width:50ch;font-size:1.1875rem;line-height:1.6}
 .atelie .atelie-abre{margin-top:32px;color:#fff;font:600 1.5rem/1.4 var(--tit)}
-.assina{width:min(300px,74%);height:auto;margin:26px 0 22px -14px;transform:rotate(-3deg)}
+.assina{width:min(430px,100%);margin:26px 0 26px -10px;transform:rotate(-3deg)}
+.assina canvas{display:block;width:100%;height:auto}
+.assina canvas:first-child{width:47%;margin-bottom:-4%}
 
 .quem{padding:72px var(--lado) 40px}
 .quem-in{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;margin-top:36px;align-items:start}
@@ -336,8 +361,8 @@ dialog::backdrop{background:rgba(22,30,70,.5)}
   .f-fotos:has(>.nomeia)>*{aspect-ratio:3/4}
   .f-ops label{flex:1 1 auto;justify-content:center;padding:0 12px;font-size:1rem}
   .desenho{padding:16px}.desenho h3{font-size:1.4rem}.desenho p{font-size:1rem;line-height:1.4}
-  .prints img{height:auto;max-height:430px;max-width:78vw}
-  .prints{align-items:center}
+  .prints:not(.solto *) img{height:auto;max-height:430px;max-width:78vw}
+  .prints:not(.solto *){align-items:center}
   .f-txt{padding:22px 20px calc(18px + env(safe-area-inset-bottom))}
   .f-txt .bt{position:sticky;bottom:12px;box-shadow:0 0 0 14px #fff}
 }

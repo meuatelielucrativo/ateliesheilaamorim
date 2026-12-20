@@ -2,7 +2,7 @@
 # Para mudar produto, preço ou texto: edite aqui e rode  python _fonte/v3/montar.py
 import json, html, re
 from urllib.parse import quote
-V = 'v4c'
+V = 'v5c'
 ZAP = '5522988241470'
 CATS = [('banho', 'Banho', 'Toalha de banho de bebê com capuz bordada', 'Banho com o nome bordado.', 'Toalhas e roupões de bebê com capuz, bordados com nome e tema.'),
         ('soninho', 'Soninho', 'Manta e cueiro de bebê personalizados', 'Soninho quentinho, com a cara da família.', 'Mantas e cueiros de bebê bordados com nome e tema.'),
@@ -69,8 +69,9 @@ FAQ_CAT = {
  'acessorios': [('Quanto custa uma naninha com nome bordado?', 'R$ 110,00, com o nome incluído. O paninho mede 40 x 40 cm, em soft ou plush antialérgico, forrado com malha 100% algodão.'), ('Qual é uma boa lembrança com nome até R$ 50,00?', 'A toalha de batismo e a touquinha RN custam R$ 45,00, o babador R$ 35,00 e a tag chaveirinho R$ 15,00.')],
  'organizacao': [('O que levar bordado na mala da maternidade?', 'Boas escolhas são o trocador portátil (R$ 120,00), a necessaire porta-fralda (R$ 95,00), o organizador transparente para separar as trocas (R$ 75,00) e o porta-documentos (R$ 160,00).'), ('O trocador é impermeável?', 'Sim. O trocador portátil tem forro impermeável, fecha em velcro e mede 50 x 60 cm aberto.')],
  'escolar': [('Quanto custa uma toalhinha escolar com nome?', 'R$ 35,00, em toalha Döhler, com várias cores para escolher. O kit de higiene bucal custa R$ 70,00. Estojo e kit roupa limpa e suja são orçados no WhatsApp.'), ('Quando encomendar para a volta às aulas?', 'A produção leva cerca de 15 a 20 dias úteis depois do sinal, mais o tempo de entrega. Quanto antes você enviar a lista, melhor.')]}
-DEPO = [(7, 'Chegou! Tudo tão lindo, feito com tanto cuidado. Amei!'), (5, 'Acabei de receber as toalhas. Adorei! Trabalho impecável como sempre, carinho em cada detalhe!'), (4, 'Linda demais, excelente qualidade!'),
-        (6, 'Que perfeição! Amei. Eu, meu papai e minha mamãe agradecemos.'), (2, 'Como sempre, você arrasa!'), (1, 'Print de cliente sobre o kit da Isabel'), (8, 'Mensagens de clientes no Instagram')]
+# (print, largura, altura, frase como a cliente escreveu, só com as abreviações por extenso)
+DEPO = [(7, 475, 729, 'Chegou! Tudo tão lindo, com tanto cuidado!'), (1, 468, 712, 'Perfeito. Os da Luísa seguem intactos.'), (5, 486, 393, 'Adorei! Trabalho impecável como sempre. Carinho em cada detalhe!'),
+        (4, 430, 700, 'Linda demais, excelente qualidade.'), (6, 439, 596, 'Que perfeição. Amei, e Gabriel também.'), (2, 417, 691, 'Como sempre. Você arrasa.'), (8, 475, 587, 'Sou cliente e gosto muito do seu trabalho, impecável.')]
 e = html.escape
 rs = lambda v: ('R$ %.2f' % v).replace('.', ',')
 def preco(o):
@@ -195,10 +196,17 @@ def pagina(cat=None):
         <p>Em 2017, morando em São Pedro da Aldeia, descobri o bordado eletrônico. Começou como curiosidade, virou amor e virou profissão.</p>
         <p>Hoje, no meu ateliê na Tijuca, cada peça começa do mesmo jeito: uma conversa e um nome. Você não fala com robô nem com central de atendimento. Fala comigo, que combino cada detalhe e cuido do seu pedido até o envio.</p>
         <p>Daqui já saiu presente encomendado do Japão para uma amiga em São Paulo. O próximo pode levar o nome que você escolheu.</p>
-        <canvas class="assina" width="900" height="334" data-assina role="img" aria-label="Sheila, bordado em linha amarela"></canvas>
+        <div class="assina" data-assina role="img" aria-label="Atelier Sheila Amorim, bordado em linha amarela"><canvas width="520" height="230"></canvas><canvas width="1100" height="260"></canvas></div>
         {zap("Oi Sheila! Vim pelo site, li a sua história e quero encomendar um enxoval.", "Conversar com a Sheila", "bt", "atelie")}</div></section>
     <section class="vozes" id="feedbacks"><h2>Quem recebeu, conta.</h2>
-      <ul class="prints" tabindex="0" aria-label="Depoimentos de clientes">{"".join(f'<li><button type="button" data-print="img/depoimentos/dep-{n}.webp"><img src="img/depoimentos/dep-{n}.webp" alt="{e(t)}" loading="lazy"></button></li>' for n, t in DEPO)}</ul>
+      <div class="varal" data-varal role="group" aria-label="Depoimentos de clientes">
+        <svg class="corda" aria-hidden="true"><path/></svg>
+        <ul class="prints">{"".join(f'<li data-frase="{e(t)}"><i class="pregador" aria-hidden="true"></i><button type="button" data-print="img/depoimentos/dep-{n}.webp"><img src="img/depoimentos/dep-{n}.webp" width="{w}" height="{h}" alt="Print de cliente: {e(t)}" loading="lazy"></button></li>' for n, w, h, t in DEPO)}</ul>
+      </div>
+      <div class="frase" hidden><p data-frase-atual></p>
+        <div class="varal-pe"><button type="button" data-varal-ir="-1" aria-label="Depoimento anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="costura" data-varal-pausa aria-label="Pausar os depoimentos"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pausa" d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path class="i-toca" d="M8 5l11 7-11 7z" fill="currentColor"/></svg><span><i></i></span></button>
+          <button type="button" data-varal-ir="1" aria-label="Próximo depoimento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
     </section>
     <section class="quem" id="para-quem-e"><h2>É para você?</h2>
       <div class="quem-in"><div class="quem-sim"><h3>Sim, se você</h3><ul>

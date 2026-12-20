@@ -112,8 +112,75 @@
 
   // assinatura bordada quando a dobra da Sheila aparece
   var ass = $('[data-assina]');
-  if (ass) { var as = function () { Bordado.bordar(ass, 'Sheila', { linha: 'margarida', animar: !calmo }); };
+  if (ass) { var as = function () { var cs = $$('canvas', ass), o = { linha: 'margarida', animar: !calmo }; Bordado.bordar(cs[0], 'Atelier', o).then(function () { Bordado.bordar(cs[1], 'Sheila Amorim', o); }); };
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { o.disconnect(); as(); } }, { threshold: .6 }).observe(ass); else as(); }
+
+  // varal de depoimentos: desliza, balança como pêndulo e para 5 s em cada um
+  (function () {
+    var cx = $('[data-varal]'); if (!cx) return;
+    var li = $$('li', cx), n = li.length, corda = $('.corda path', cx), fr = $('.frase'), p = $('[data-frase-atual]'), ponto = $('.costura i'), bp = $('[data-varal-pausa]');
+    var PARA = 5000, MOVE = 800, pos = 0, alvo = 0, de = 0, t0 = 0, indo = false, espera = 0, ult = 0, vel = 0, W, larg, vao, barriga, visto = false, parado = calmo, sobre = false, foco = false, puxa = null, moveu = false, raf = 0, tf = 0;
+    var pend = li.map(function (_, i) { return { a: 0, v: 0, w: 5.2 + (i * 37 % 10) / 12 }; });
+    cx.classList.add('solto'); fr.hidden = false;
+    function suave(k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
+    function mede2() {
+      W = cx.clientWidth; larg = W < 761 ? Math.min(250, W * .64) : 232; vao = larg * (W < 761 ? 1.14 : 1.3); barriga = W < 761 ? 22 : 40;
+      cx.style.setProperty('--larg', larg + 'px');
+      var alt = Math.max.apply(null, $$('img', cx).map(function (im) { return (larg - 16) * im.getAttribute('height') / im.getAttribute('width'); }));
+      cx.style.height = Math.round(alt + barriga + 74) + 'px';
+      corda.setAttribute('d', 'M-20 14Q' + W / 2 + ' ' + (14 + barriga * 2) + ' ' + (W + 20) + ' 14'); desenha(0);
+    }
+    function desenha(t) {
+      li.forEach(function (el, i) {
+        var d = ((i - pos) % n + n) % n; if (d > n / 2) d -= n;
+        var x = W / 2 + d * vao, u = (x - W / 2) / (W / 2 + 20), y = 14 + barriga * (1 - u * u), m = Math.min(1, Math.abs(d)), s = 1 - .16 * m, q = pend[i];
+        var brisa = calmo ? 0 : Math.sin(t / 1300 + i * 1.7) * .7;
+        el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + (q.a * 57.3 + brisa).toFixed(2) + 'deg) scale(' + s.toFixed(3) + ')';
+        el.style.opacity = Math.max(0, Math.min(1, (n / 2 - Math.abs(d)) * 3)); el.style.zIndex = 9 - Math.round(Math.abs(d));
+      });
+    }
+    function atual() { return ((alvo % n) + n) % n; }
+    function fala(ja) {
+      clearTimeout(tf); var t = '“' + li[atual()].dataset.frase + '”'; if (ja || calmo) { p.textContent = t; return; }
+      p.classList.add('sai'); tf = setTimeout(function () { p.textContent = t; p.classList.remove('sai'); }, 400);
+    }
+    function vai(k) { if (k !== alvo) { alvo = k; fala(); } de = pos; t0 = 0; espera = 0; indo = true; if (calmo) { pos = alvo; indo = false; desenha(0); } acorda(); }
+    function quadro(t) {
+      if (!visto || document.hidden) { raf = 0; ult = 0; return; }
+      var dt = ult ? Math.max(.004, Math.min(.034, (t - ult) / 1000)) : .016, antes = pos; ult = t;
+      if (puxa) pos = puxa.pos; else if (indo) { t0 = t0 || t; var k = Math.min(1, (t - t0) / MOVE); pos = de + (alvo - de) * suave(k); if (k === 1) { pos = alvo; indo = false; } }
+      else if (!parado && !sobre && !foco && !amp.open) { espera += dt * 1000; if (espera >= PARA) vai(alvo + 1); }
+      ponto.style.clipPath = 'inset(0 ' + (100 - Math.min(100, espera / PARA * 100)) + '% 0 0)';
+      var v = (pos - antes) * vao / dt, ac = (v - vel) / dt; vel = v; ac = Math.max(-9000, Math.min(9000, ac));
+      pend.forEach(function (q) { q.v += (-q.w * q.w * q.a - 1.9 * q.v + ac * .0011) * dt; q.a = Math.max(-.3, Math.min(.3, q.a + q.v * dt)); });
+      desenha(t); raf = requestAnimationFrame(quadro);
+    }
+    function acorda() { if (!raf && visto && !calmo) raf = requestAnimationFrame(quadro); }
+    function pausa(x) { parado = x; bp.classList.toggle('parado', x); bp.setAttribute('aria-label', x ? 'Continuar os depoimentos' : 'Pausar os depoimentos'); }
+    pausa(parado); if (calmo) bp.hidden = true;
+    bp.addEventListener('click', function () { pausa(!parado); });
+    $$('[data-varal-ir]').forEach(function (b) { b.addEventListener('click', function () { vai(alvo + +b.dataset.varalIr); }); });
+    cx.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') sobre = true; });
+    cx.addEventListener('pointerleave', function () { sobre = false; });
+    li.forEach(function (el, i) { el.addEventListener('focusin', function () { if (!$('button', el).matches(':focus-visible')) return; foco = true; perto(i); }); });
+    cx.addEventListener('focusout', function () { foco = false; });
+    function perto(i) { var d = ((i - alvo) % n + n) % n; if (d > n / 2) d -= n; if (d) vai(alvo + d); return d; }
+    cx.addEventListener('pointerdown', function (e) { if (e.button) return; moveu = false; puxa = { x: e.clientX, ini: pos, pos: pos, t: e.timeStamp, ux: e.clientX, v: 0 }; indo = false; });
+    addEventListener('pointermove', function (e) {
+      if (!puxa) return; var dx = e.clientX - puxa.x; if (Math.abs(dx) > 6) { moveu = true; cx.classList.add('puxando'); }
+      var dt = Math.max(1, e.timeStamp - puxa.t); puxa.v = puxa.v * .6 + (e.clientX - puxa.ux) / dt * .4; puxa.t = e.timeStamp; puxa.ux = e.clientX;
+      if (moveu) { puxa.pos = puxa.ini - dx / vao; if (calmo) { pos = puxa.pos; desenha(0); } }
+    });
+    function solta() { if (!puxa) return; var k = Math.round(puxa.pos - Math.max(-.6, Math.min(.6, puxa.v * .6))); pos = puxa.pos; puxa = null; cx.classList.remove('puxando'); vai(moveu ? k : alvo); }
+    addEventListener('pointerup', solta); addEventListener('pointercancel', solta);
+    cx.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    // toque num print do lado traz ele para o centro; no do centro, amplia
+    cx.addEventListener('click', function (e) { var el = e.target.closest('li'); if (!el) return; if (moveu || perto(li.indexOf(el))) { e.preventDefault(); e.stopPropagation(); } });
+    if ('ResizeObserver' in window) new ResizeObserver(function () { if (cx.clientWidth !== W) mede2(); }).observe(cx); else addEventListener('resize', mede2);
+    document.addEventListener('visibilitychange', acorda);
+    mede2(); fala(true);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visto = es[es.length - 1].isIntersecting; acorda(); }, { threshold: .25 }).observe(cx); else { visto = true; acorda(); }
+  })();
 
   // aviso de recesso: some sozinho na data
   var rec = $('.recesso'); if (rec) rec.hidden = new Date() >= new Date(rec.dataset.ate + 'T00:00:00-03:00');
