@@ -34,6 +34,9 @@ F = {
  'toalhinha-1': ('TOALHINHA-ESCOLAR-01.jpeg', (.08, 0, .50, 1)), 'toalhinha-2': ('TOALHINHA-ESCOLAR-02.jpeg', (0, .12, 1, .87)),
  'estojo-1': ('ESTOJO-01.jpeg', (.2, 0, .76, 1)), 'kit-saquinhos-1': ('ORGANIZADOR-07.JPEG', (.02, 0, .45, 1)),
  'higiene-1': ('HIGIENE-02.jpeg', (0, .18, 1, .93)),
+ # V7: kit passeio (fotos de 29/12/2026)
+ 'porta-fraldas-1': ('PORTA-FRALDAS-SLIM-01.png', (0, .16, 1, .775)), 'trocador-slim-1': ('TROCADOR-SLIM-01.png', (0, .10, 1, .715)),
+ 'necessaire-3': ('NECESSAIRE-BASICA-01.png', (0, .15, 1, .765)), 'kit-passeio-1': ('KIT-PASSEIO-01.png', (.14, 0, .89, 1)),
 }
 reais = {f.lower(): f for f in os.listdir(SRC)}
 def salva(im, nome):
@@ -43,6 +46,12 @@ def salva(im, nome):
 for nome, (arq, (a, b, c, d)) in F.items():
     im = ImageOps.exif_transpose(Image.open(SRC + reais[arq.lower()])).convert('RGB'); w, h = im.size
     salva(im.crop((int(a*w), int(b*h), int(c*w), int(d*h))), nome)
+
+# kit azul: a foto vem de um story; tira o adesivo do canto antes de recortar
+_k = cv2.imread(SRC + 'KIT-PASSEIO-02.png'); _h, _w = _k.shape[:2]; _m = np.zeros((_h, _w), np.uint8)
+_m[int(.165 * _h):int(.225 * _h), int(.83 * _w):int(.90 * _w)] = 255
+_k = cv2.inpaint(_k, _m, 9, cv2.INPAINT_TELEA)
+salva(Image.fromarray(cv2.cvtColor(_k, cv2.COLOR_BGR2RGB)).crop((int(.14 * _w), int(.145 * _h), int(.865 * _w), int(.80 * _h))), 'kit-passeio-2')
 
 def quadro(video, seg, nome, rec=(0, .1, 1, .85)):
     v = cv2.VideoCapture(SRC + video); v.set(cv2.CAP_PROP_POS_MSEC, seg * 1000); ok, f = v.read()

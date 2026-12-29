@@ -2,22 +2,24 @@
 # Para mudar produto, preço ou texto: edite aqui e rode  python _fonte/v3/montar.py
 import json, html, re
 from urllib.parse import quote
-V = 'v6b'
+V = 'v7'
 ZAP = '5522988241470'
 CATS = [('banho', 'Banho', 'Toalha de bebê com capuz e roupão bordados com nome', 'Banho com o nome bordado.', 'Toalhas com capuz, roupões e toalha de batismo bordados com nome e tema.'),
         ('dia-a-dia', 'Dia a dia', 'Fralda de boca, naninha e manta de bebê bordadas com nome', 'O que o bebê usa todos os dias.', 'Fraldas de boca, babadores, naninhas, mantas, cueiros e touquinha bordados com nome e tema.'),
-        ('passeio-e-maternidade', 'Passeio e maternidade', 'Trocador e necessaire de bebê personalizados', 'A mala do bebê, organizada e com nome.', 'Trocador, necessaire, porta-documentos, saquinho e organizador bordados com nome.'),
+        ('passeio-e-maternidade', 'Passeio e maternidade', 'Kit passeio, porta-fraldas e trocador de bebê personalizados', 'A mala do bebê, organizada e com nome.', 'Kit passeio com porta-fraldas, trocador e necessaire no mesmo tema, mais porta-documentos, saquinho e organizador, tudo bordado com nome.'),
         ('escolar', 'Escola', 'Kit escolar bordado com nome', 'Volta às aulas sem perder nada.', 'Toalhinhas, kits de higiene, estojos, saquinhos e tags bordados com o nome da criança.')]
 # id, nome, categoria, fotos, opções [(rótulo, preço)], descrição, medidas, o que inclui
 P = [
  ('toalha-fralda', 'Toalha fralda', 'banho', ['toalha-fralda-1', 'toalha-fralda-2', 'toalha-fralda-3'], [('', 150)], 'Capuz tradicional com bordado e costuras embutidos: nada encosta na cabecinha do bebê. Tecido Mabber ou Valetex.', '80 x 80 cm', 'Nome e tema bordados'),
  ('naninha', 'Naninha', 'dia-a-dia', ['naninha-1', 'naninha-2', 'naninha-3', 'naninha-4'], [('', 110)], 'O companheiro de todas as sonecas. Soft ou plush antialérgico, forrado com malha 100% algodão.', 'Paninho de 40 x 40 cm', 'Nome bordado'),
  ('fraldas', 'Fralda de boca, ombro e passeio', 'dia-a-dia', ['fralda-luxo-1', 'fralda-basica-1', 'fralda-luxo-2', 'fralda-basica-2'], [('Linha básica, boca', 40), ('Linha básica, ombro', 50), ('Linha básica, passeio', 60), ('Linha luxo, boca', 55), ('Linha luxo, ombro', 75), ('Linha luxo, passeio', 90)], 'Na linha básica, acabamento em picueta, o famoso crochê da vovó. Na linha luxo, bainha com barrado de tecido e aviamentos. Macias e de ótima absorção.', 'Boca 35 x 50 cm, ombro 35 x 80 cm, passeio 80 x 80 cm', 'Nome e tema bordados'),
+ ('kit-passeio', 'Kit passeio', 'passeio-e-maternidade', ['kit-passeio-1', 'kit-passeio-2'], [('Porta-fraldas slim, trocador slim e necessaire básica', 339)], 'As três peças da bolsa do bebê, no mesmo tema e com o mesmo nome bordado: porta-fraldas slim, trocador slim e necessaire básica.', '', 'Nome e tema bordados nas 3 peças'),
  ('manta', 'Manta pipoquinha', 'dia-a-dia', ['manta-1'], [('', 180)], 'Toque aveludado, supermacia, quentinha e antialérgica. Consulte as cores disponíveis.', '90 x 110 cm', 'Nome e tema bordados'),
- ('trocador', 'Trocador portátil', 'passeio-e-maternidade', ['trocador-1'], [('', 120)], 'Forro impermeável e fechamento em velcro. Dobra e vai na bolsa para qualquer passeio.', '50 x 60 cm aberto', 'Nome e tema bordados'),
  ('toalha-simples', 'Toalha de banho simples', 'banho', ['toalha-simples-1'], [('', 90)], 'Sem capuz, prática para o dia a dia. Viés de tecido e cantos arredondados.', '70 x 140 cm', 'Nome e tema bordados'),
- ('necessaire', 'Necessaire porta-fralda', 'passeio-e-maternidade', ['necessaire-1', 'necessaire-2'], [('', 95)], 'Para fraldas, pomadas e itens de higiene, sempre à mão.', '', 'Nome e tema bordados'),
+ ('porta-fraldas', 'Porta-fraldas slim', 'passeio-e-maternidade', ['porta-fraldas-1'], [('', 180)], 'Guarda as fraldas organizadas numa capa fina, que cabe em qualquer bolsa. Fecha com botões de pressão.', '', 'Nome e tema bordados'),
  ('cueiro', 'Cueiro de flanela', 'dia-a-dia', ['cueiro-1', 'cueiro-2'], [('', 130)], 'Moletom Mabber com avesso aveludado, ideal para o charutinho. Acabamento em picueta ou pompom.', '90 x 90 cm', 'Nome e tema bordados'),
+ ('trocador', 'Trocador slim', 'passeio-e-maternidade', ['trocador-slim-1'], [('', 120)], 'Abre para trocar o bebê fora de casa e fecha fininho, do tamanho de uma carteira, para ir em qualquer bolsa. Fecha com botão de pressão.', '', 'Nome e tema bordados'),
+ ('necessaire', 'Necessaire básica', 'passeio-e-maternidade', ['necessaire-3', 'necessaire-1', 'necessaire-2'], [('', 70)], 'Com zíper, para pomadas, lenços e itens de higiene, sempre à mão. Serve para o bebê e para a mãe.', '', 'Nome e tema bordados'),
  ('toalhinha', 'Toalhinha escolar', 'escolar', ['toalhinha-1', 'toalhinha-2'], [('', 35)], 'Indispensável na lancheira. Toalha Döhler, com várias cores para escolher.', '', 'Nome bordado'),
  ('babador-babita', 'Babador e babita', 'dia-a-dia', ['babador-1', 'babita-1', 'babador-2'], [('Babador', 35), ('Babita, 35 x 35 cm', 40)], 'O babador tem forro atoalhado. A babita tem cantos arredondados e viés de tecido, com prendedor de chupeta opcional: consulte o valor.', '', 'Nome bordado'),
  ('porta-documentos', 'Porta-documentos', 'passeio-e-maternidade', [], [('', 160)], 'Para a caderneta de vacinação, em material sintético e com bolsos internos. A Sheila envia as fotos dos modelos pelo WhatsApp.', '27 x 21 cm fechado', 'Nome e tema bordados'),
@@ -32,19 +34,24 @@ P = [
  ('estojo', 'Estojo escolar', 'escolar', ['estojo-1'], [('', None)], 'Box ou simples, em tecido estruturado e fácil de limpar.', '', 'Nome bordado'),
  ('kit-saquinhos', 'Kit roupa limpa e suja', 'escolar', ['kit-saquinhos-1'], [('', None)], 'Saquinhos impermeáveis para separar a roupa limpa da suja.', '', 'Nome bordado'),
 ]
-VIDEO = {'naninha': 'naninha', 'trocador': 'trocador'}
-ILUSTRATIVA = {'touquinha'}
+VIDEO = {'naninha': 'naninha'}
+# kits: peças que entram no kit (o preço do kit fica em P; o "de" é a soma das peças)
+KITS = {'kit-passeio': ['porta-fraldas', 'trocador', 'necessaire']}
+ILUSTRATIVA = {'touquinha', 'kit-passeio'}
 # fotos em que o nome da visitante é bordado: centro x, centro y, largura (em % da foto) e inclinação
 NOMEIA = {'toalha-fralda': ('toalha-fralda-3', 54, 42, 78, 3), 'naninha': ('naninha-1', 47.5, 75, 58, -1.5), 'fraldas': ('fralda-luxo-1', 46, 35, 56, -10),
+          'porta-fraldas': ('porta-fraldas-1', 69.5, 57, 42, -1), 'trocador': ('trocador-slim-1', 73, 58.5, 40, -1), 'necessaire': ('necessaire-3', 67.5, 55.5, 40, 0),
+          'kit-passeio': [('kit-passeio-1', 49.5, 20.5, 36, -1), ('kit-passeio-1', 81, 43, 38, 0), ('kit-passeio-1', 73.5, 73.5, 54, 0)],
           'manta': ('manta-1', 60, 73, 72, 7), 'cueiro': ('cueiro-1', 37, 40.5, 50, -9), 'toalha-simples': ('toalha-simples-1', 46, 49, 88, 5)}
 COMBOS = [('presente', 'Para dar de presente', 'O abraço que vai junto para todo lugar e a fraldinha que sai em todas as fotos.', [('naninha', 0), ('fraldas', 3)]),
           ('banho', 'Para o primeiro banho', 'A toalha com capuz dos primeiros meses e a que acompanha o crescimento.', [('toalha-fralda', 0), ('toalha-simples', 0)]),
-          ('maternidade', 'Para a saída da maternidade', 'A manta da primeira foto, o trocador e a necessaire já organizados.', [('manta', 0), ('trocador', 0), ('necessaire', 0)])]
+          ('maternidade', 'Para a saída da maternidade', 'A manta da primeira foto e o kit passeio, com porta-fraldas, trocador e necessaire.', [('manta', 0), ('kit-passeio', 0)])]
 # perguntas: (grupo, [(pergunta, resposta)]). A mesma lista alimenta a página e os dados para Google e IAs.
 FAQ = [
  ('Antes de pedir', [
   ('O que é o Atelier Sheila Amorim?', 'É um ateliê de enxoval de bebê personalizado na Tijuca, no Rio de Janeiro. A Sheila Amorim borda o nome da criança em toalhas, fraldas, naninhas, mantas, necessaires e peças escolares, sempre sob encomenda, e envia para todo o Brasil e exterior.'),
   ('Quanto custa um enxoval bordado com nome?', 'As peças vão de R$ 15,00 (tag) a R$ 180,00 (manta). Uma fralda de boca custa a partir de R$ 40,00, a naninha R$ 110,00 e a toalha fralda R$ 150,00. Monte a lista no site e veja o total na hora, sem compromisso.'),
+  ('O produto vem igual à foto?', 'As fotos mostram peças reais do ateliê, mas o nome que aparece nelas é uma simulação. Tema, cores e letra mudam conforme o que você escolher. Antes de começar, a Sheila envia a arte final para você aprovar, e nada é bordado sem essa aprovação.'),
   ('O bordado do nome está incluído no preço?', 'Sim. O valor de cada peça já inclui a personalização. A única exceção é a toalha lúdica, em que o nome é cobrado à parte.'),
   ('Ainda não escolhi o nome do bebê. Já posso conversar?', 'Pode. Monte a lista, deixe o nome em branco e combine com a Sheila. Nada é bordado antes de você confirmar o nome e o desenho.')]),
  ('O bordado', [
@@ -61,7 +68,7 @@ FAQ = [
 FAQ_CAT = {
  'banho': [('Quanto custa uma toalha de bebê com nome bordado?', 'No Atelier Sheila Amorim, a toalha fralda com capuz custa R$ 150,00, a toalha lúdica R$ 150,00 e a toalha simples R$ 90,00. O roupão infantil custa R$ 160,00.'), ('Qual a diferença entre toalha fralda e toalha lúdica?', 'A toalha fralda mede 80 x 80 cm, tem capuz tradicional e já inclui nome e tema. A lúdica mede 70 x 115 cm, o capuz vira um bichinho e o nome é cobrado à parte.'), ('Qual o tamanho da toalha simples?', 'São 70 x 140 cm, sem capuz, com viés de tecido e cantos arredondados.'), ('O que é a toalha de batismo?', 'Uma toalhinha bordada com o nome para usar na cerimônia e guardar de lembrança. Custa R$ 45,00.')],
  'dia-a-dia': [('Quanto custa uma fralda de boca bordada com nome?', 'Na linha básica, R$ 40,00. Na linha luxo, com barrado e aviamentos, R$ 55,00. As duas medem 35 x 50 cm e já incluem nome e tema.'), ('Qual a diferença entre fralda de boca, de ombro e de passeio?', 'O tamanho. A de boca mede 35 x 50 cm, a de ombro 35 x 80 cm e a de passeio 80 x 80 cm.'), ('O que muda na linha luxo?', 'O acabamento. A básica termina em picueta, o crochê da vovó. A luxo leva bainha, barrado de tecido e aviamentos.'), ('Quanto custa uma naninha com nome bordado?', 'R$ 110,00, com o nome incluído. O paninho mede 40 x 40 cm, em soft ou plush antialérgico, forrado com malha 100% algodão.'), ('Quanto custa uma manta de bebê com nome bordado?', 'A manta pipoquinha custa R$ 180,00 e mede 90 x 110 cm. O cueiro de flanela custa R$ 130,00 e mede 90 x 90 cm. Nome e tema já estão incluídos.'), ('Qual a diferença entre manta e cueiro?', 'A manta pipoquinha é mais quente, com toque aveludado e antialérgica. O cueiro é de moletom com avesso aveludado e serve para enrolar o bebê no charutinho.'), ('Qual a diferença entre babador e babita?', 'O babador tem forro atoalhado e custa R$ 35,00. A babita mede 35 x 35 cm, tem cantos arredondados e viés de tecido, e custa R$ 40,00.')],
- 'passeio-e-maternidade': [('O que levar bordado na mala da maternidade?', 'Boas escolhas são o trocador portátil (R$ 120,00), a necessaire porta-fralda (R$ 95,00), o organizador transparente para separar as trocas (R$ 75,00) e o porta-documentos (R$ 160,00).'), ('O trocador é impermeável?', 'Sim. O trocador portátil tem forro impermeável, fecha em velcro e mede 50 x 60 cm aberto.')],
+ 'passeio-e-maternidade': [('O que levar bordado na bolsa da maternidade?', 'O Kit passeio: porta-fraldas slim (R$ 180,00), trocador slim (R$ 120,00) e necessaire básica (R$ 70,00), no mesmo tema e com o mesmo nome. Separados custam R$ 370,00; no kit saem por R$ 339,00. Para separar as trocas, há também o organizador transparente (R$ 75,00).'), ('Posso comprar as peças do kit separadas?', 'Pode. Cada peça tem seu preço no catálogo. No kit, as três juntas saem R$ 31,00 mais em conta.')],
  'escolar': [('Quanto custa uma toalhinha escolar com nome?', 'R$ 35,00, em toalha Döhler, com várias cores para escolher. O kit de higiene bucal custa R$ 70,00. Estojo e kit roupa limpa e suja são orçados no WhatsApp.'), ('A tag chaveirinho serve para quê?', 'Para identificar mochila, lancheira, mala e bolsa com o nome bordado. Custa R$ 15,00.'), ('Quando encomendar para a volta às aulas?', 'A produção leva cerca de 15 a 20 dias úteis depois do sinal, mais o tempo de entrega. Quanto antes você enviar a lista, melhor.')],
 }
 # (print, largura, altura, frase como a cliente escreveu, só com as abreviações por extenso)
@@ -94,8 +101,8 @@ def campo(r):
         </form>'''
 def nomeavel(pid, r, prioridade=False, classe=''):
     if pid not in NOMEIA: return ''
-    f, x, y, w, g = NOMEIA[pid]; a = f'{r}img/v3/{f}'; nome = next(p[1] for p in P if p[0] == pid)
-    return f'<span class="nomeia {classe}" data-nomeia="{pid}"><img src="{a}-m.webp" srcset="{a}-m.webp 420w, {a}.webp 720w" sizes="(max-width:700px) 46vw, 23vw" width="420" height="560" alt="{e(nome)} com nome bordado" {"" if prioridade else "loading=lazy "}decoding="async"><img class="limpa" data-limpa="{a}-limpa.webp" alt="" hidden><canvas width="900" height="334" style="left:{x}%;top:{y}%;width:{w}%;transform:translate(-50%,-50%) rotate({g}deg)" aria-hidden="true"></canvas></span>'
+    ps = NOMEIA[pid] if isinstance(NOMEIA[pid], list) else [NOMEIA[pid]]; f = ps[0][0]; a = f'{r}img/v3/{f}'; nome = next(p[1] for p in P if p[0] == pid)
+    return f'<span class="nomeia {classe}" data-nomeia="{pid}"><img src="{a}-m.webp" srcset="{a}-m.webp 420w, {a}.webp 720w" sizes="(max-width:700px) 46vw, 23vw" width="420" height="560" alt="{e(nome)} com nome bordado" {"" if prioridade else "loading=lazy "}decoding="async"><img class="limpa" data-limpa="{a}-limpa.webp" alt="" hidden>{"".join(f'<canvas width="900" height="334" style="left:{x}%;top:{y}%;width:{w}%;transform:translate(-50%,-50%) rotate({g}deg)" aria-hidden="true"></canvas>' for _, x, y, w, g in ps)}</span>'
 def faq_html(itens, aberta=False):
     return ''.join(f'<details{" open" if aberta and i == 0 else ""}><summary><h4>{e(q)}</h4></summary><p>{e(a)}</p></details>' for i, (q, a) in enumerate(itens))
 def card(p, r, prioridade):
@@ -110,6 +117,15 @@ def card(p, r, prioridade):
     else:
         m = '<span class="retalho"><canvas width="900" height="334" data-bordado aria-hidden="true"></canvas></span>'
     il = '<span class="ilus">Imagem ilustrativa</span>' if pid in ILUSTRATIVA else ''
+    if pid in KITS:
+        its = [next(q for q in P if q[0] == k) for k in KITS[pid]]; de = sum(q[4][0][1] for q in its); por = ops[0][1]
+        return f'''<li class="peca kit" data-id="{pid}" data-cat="{cat}">
+          <a href="#{pid}" class="peca-foto" data-abrir="{pid}" aria-label="Ver {e(nome)}">{m}{il}</a>
+          <div class="kit-txt"><h3>{e(nome)}</h3><p>As três peças da bolsa do bebê, no mesmo tema e com o mesmo nome.</p>
+            <ul>{"".join(f'<li><span>{e(q[1])}</span><span>{rs(q[4][0][1])}</span></li>' for q in its)}</ul>
+            <p class="kit-preco"><s>{rs(de)}</s> <strong>{rs(por)}</strong></p><p class="kit-eco">Você economiza {rs(de - por)}</p>
+            <button type="button" class="bt" data-mais="{pid}">Adicionar o kit</button></div>
+        </li>'''
     return f'''<li class="peca" data-id="{pid}" data-cat="{cat}">
           <a href="#{pid}" class="peca-foto" data-abrir="{pid}" aria-label="Ver {e(nome)}">{m}{il}</a>
           <button type="button" class="peca-mais" data-mais="{pid}" aria-label="Adicionar {e(nome)} à lista">{I["mais"]}</button>
@@ -126,7 +142,7 @@ def pagina(cat=None):
     chips = ''.join(f'<button type="button" data-filtro="{c[0]}" aria-pressed="{"true" if c[0] == cat else "false"}">{c[1]}</button>' for c in CATS)
     ordem = sorted(P, key=lambda p: p[2] != cat) if cat else P
     cards = '\n        '.join(card(p, r, i < 4 and bool(cat)) for i, p in enumerate(ordem))
-    dados = {p[0]: dict(nome=p[1], cat=p[2], fotos=p[3], ops=p[4], desc=p[5], med=p[6], inc=p[7], video=VIDEO.get(p[0]), ilus=p[0] in ILUSTRATIVA) for p in P}
+    dados = {p[0]: dict(nome=p[1], cat=p[2], fotos=p[3], ops=p[4], desc=p[5], med=p[6], inc=p[7], video=VIDEO.get(p[0]), ilus=p[0] in ILUSTRATIVA, itens=KITS.get(p[0]), kit=next((k for k, v in KITS.items() if p[0] in v), None)) for p in P}
     S = 'https://ateliersheilaamorim.com.br/'
     perg = FAQ_CAT[cat] if cat else [q for _, g in FAQ for q in g]
     def prod(p):
@@ -164,7 +180,7 @@ def pagina(cat=None):
         {campo(r)}
         <div class="hero-acoes"><a class="bt" href="#catalogo" data-cta>Escolher as peças</a>
         <button type="button" class="bt-txt" data-compartilhar hidden>Mandar para a família</button></div>
-        <p class="nota">Simulação sobre uma peça real do ateliê. A letra e a cor você confirma com a Sheila.</p>
+        <p class="nota">Bordado ilustrativo sobre uma peça real do ateliê. A arte final você aprova com a Sheila antes do pedido.</p>
       </div>
     </section>'''
     def combo(c):
@@ -181,7 +197,7 @@ def pagina(cat=None):
         <div class="filme-txt"><h2>O nome dele chegou antes.</h2>
           <p>Antes de conhecer o rostinho, você já sabe o nome. Em 51 segundos, veja o kit do Bento, feito no ateliê.</p>
           <button type="button" class="bt bt-claro" data-play>{I["play"]}Assistir com som</button>
-          <p class="filme-kit">No filme: <a href="#necessaire" data-abrir="necessaire">necessaire</a> e <a href="#trocador" data-abrir="trocador">trocador</a> da linha Passeio e maternidade.</p></div>
+          <p class="filme-kit">No filme: <a href="#necessaire" data-abrir="necessaire">necessaire</a> e <a href="#trocador" data-abrir="trocador">trocador</a>, peças do <a href="#kit-passeio" data-abrir="kit-passeio">Kit passeio</a>.</p></div>
       </div>
     </section>
     <section class="atelie" id="atelier">
@@ -242,12 +258,12 @@ def pagina(cat=None):
       <div class="cat-topo"><h2 data-titulo>O que vamos bordar primeiro?</h2>
         <label class="busca">{I["busca"]}<span class="so-leitor">Buscar peça</span><input type="search" placeholder="Buscar peça" data-busca></label></div>
       <div class="filtros" role="group" aria-label="Filtrar por categoria"><button type="button" data-filtro="" aria-pressed="{"false" if cat else "true"}">Tudo</button>{chips}</div>
-      <p class="cat-nota">O desenho vem depois: monte a lista e a Sheila envia pelo WhatsApp as fotos dos bordados que combinam com ela.</p>
+      <p class="cat-nota">Fotos e bordados são ilustrativos. Monte a lista e a Sheila envia pelo WhatsApp a arte final, com tema, letra e cores, para você aprovar antes do pedido.</p>
       <p class="vivo" data-vivo hidden></p>
       <ul class="pecas{"" if cat else " curto"}">
         {cards}
       </ul>
-      <button type="button" class="bt mais-pecas" data-todas>Ver todas as {len(P)} peças</button>
+      <button type="button" class="bt mais-pecas" data-todas>Ver todas as peças</button>
       <p class="vazio" data-vazio hidden>Nenhuma peça com esse nome. <button type="button" class="bt-txt" data-limpar>Ver todas as peças</button></p>
     </section>{meio}
     <section class="pedir" id="como-pedir"><h2>Do nome à sua porta</h2>

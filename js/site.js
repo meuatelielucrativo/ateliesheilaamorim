@@ -52,12 +52,12 @@
   }, { threshold: .3, rootMargin: '0px 0px -8% 0px' }) : null;
   function borda(n, animar) {
     n._vez = vez; var t = nome.trim(), l = $('.limpa', n); if (!t || !l) return;
-    function vai() { if (!nome.trim()) return; l.hidden = false; n.classList.add('com-nome'); Bordado.bordar($('canvas', n), nome.trim(), { linha: linha, animar: animar && !calmo }); }
+    function vai() { if (!nome.trim()) return; l.hidden = false; n.classList.add('com-nome'); $$('canvas', n).forEach(function (c) { Bordado.bordar(c, nome.trim(), { linha: linha, animar: animar && !calmo }); }); }
     if (l.src) vai(); else { l.onload = vai; l.src = l.dataset.limpa; }
   }
   function nomeia() {
     vez++; var t = nome.trim(), v = $('[data-vivo]');
-    v.hidden = !t; v.textContent = t ? 'Veja o nome ' + t + ' nas peças. É uma simulação: letra, cor e posição você combina com a Sheila.' : '';
+    v.hidden = !t; v.textContent = t ? 'Veja o nome ' + t + ' nas peças. É um bordado ilustrativo: a arte final você aprova com a Sheila antes do pedido.' : '';
     document.body.classList.toggle('tem-nome', !!t);
     $$('.nomeia[data-nomeia]').forEach(function (n) {
       if (!t) { n.classList.remove('com-nome'); $('.limpa', n).hidden = true; return; }
@@ -218,6 +218,16 @@
     d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('[data-fechar]')) d.close(); });
     d.addEventListener('close', function () { if (!folha.open && !gaveta.open && !amp.open) document.documentElement.style.overflow = ''; });
   });
+  var deKit = function (k) { return D[k].itens.reduce(function (s, i) { return s + D[i].ops[0][1]; }, 0); };
+  var nomes = function (l) { l = l.map(function (i) { return D[i].nome.toLowerCase(); }); return l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : l[0]; };
+  // sugere fechar o kit quando a lista já tem duas ou mais peças dele
+  function dicaKit() {
+    for (var k in D) { if (!D[k].itens) continue;
+      var tem = D[k].itens.filter(function (i) { return lista.some(function (l) { return l.id === i; }); }); if (tem.length < 2) continue;
+      var falta = D[k].itens.filter(function (i) { return tem.indexOf(i) < 0; }), soma = tem.reduce(function (s, i) { return s + D[i].ops[0][1]; }, 0), por = D[k].ops[0][1];
+      return '<div class="g-kit"><p>' + (falta.length ? 'Por mais <strong>' + rs(por - soma) + '</strong> você completa o ' + D[k].nome + ' com ' + nomes(falta) + '.' : 'Trocando as três peças pelo ' + D[k].nome + ', você economiza <strong>' + rs(soma - por) + '</strong>.') + '</p><button type="button" class="bt" data-kit-troca="' + k + '">' + (falta.length ? 'Completar o kit' : 'Trocar pelo kit') + '</button></div>';
+    } return '';
+  }
   var X = '<button type="button" class="fechar" data-fechar aria-label="Fechar">' + ic('x') + '</button>';
   var valor = function (v) { return v === null ? 'Sob consulta' : rs(v); };
 
@@ -233,9 +243,11 @@
       (m.length > 1 ? '<span class="f-pos">1 de ' + m.length + '</span>' : '') + (p.ilus ? '<span class="ilus">Imagem ilustrativa</span>' : '') + '</div>' +
       '<form class="f-txt"><h2 id="f-nome">' + p.nome + '</h2><p class="f-preco">' + valor(p.ops[0][1]) + '</p><p>' + p.desc + '</p>' +
       (p.ops.length > 1 ? '<div class="f-ops" role="radiogroup" aria-label="Opções">' + p.ops.map(function (o, i) { return '<label><input type="radio" name="op" value="' + i + '"' + (i ? '' : ' checked') + '>' + o[0] + '</label>'; }).join('') + '</div>' : '') +
+      (p.itens ? '<div class="f-kit"><ul>' + p.itens.map(function (k) { return '<li><span>' + D[k].nome + '</span><span>' + rs(D[k].ops[0][1]) + '</span></li>'; }).join('') + '</ul><p>Separadas, ' + rs(deKit(id)) + '. No kit você economiza <strong>' + rs(deKit(id) - p.ops[0][1]) + '</strong>.</p></div>' : '') +
+      (p.kit ? '<div class="f-kit"><p><strong>Leve no ' + D[p.kit].nome + '</strong>: ' + nomes(D[p.kit].itens) + ' por ' + rs(D[p.kit].ops[0][1]) + '. Separadas, ' + rs(deKit(p.kit)) + '.</p><button type="button" class="bt-txt" data-abrir="' + p.kit + '">Ver o kit</button></div>' : '') +
       '<dl>' + (p.med ? '<div><dt>Medida</dt><dd>' + p.med + '</dd></div>' : '') + '<div><dt>Inclui</dt><dd>' + p.inc + '</dd></div></dl>' +
       (nome.trim() && p.fotos.length && !viva ? '<span class="etiqueta"><canvas width="900" height="334" data-bordado></canvas></span>' : '') +
-      '<button class="bt">Adicionar à lista</button></form></div>';
+      '<p class="f-aviso">As fotos e o bordado são ilustrativos. Antes de fechar o pedido, a Sheila envia a arte final para você aprovar.</p><button class="bt">' + (p.itens ? 'Adicionar o kit' : 'Adicionar à lista') + '</button></form></div>';
     var f = $('form', folha), fx = $('.f-fotos', folha), pos = $('.f-pos', folha);
     var op = function () { var r = $('[name=op]:checked', f); return r ? +r.value : 0; };
     f.addEventListener('change', function () { $('.f-preco', folha).textContent = valor(p.ops[op()][1]); });
@@ -280,7 +292,7 @@
         return '<li>' + (p.fotos[0] ? '<img src="' + R + 'img/v3/' + p.fotos[0] + '-m.webp" alt="">' : '<span class="g-sem"></span>') + '<div><strong>' + p.nome + '</strong>' + (o[0] ? '<small>' + o[0] + '</small>' : '') + '<small>' + valor(o[1]) + '</small></div>' +
           '<div class="qtd"><button type="button" data-q="-1" data-k="' + k + '" aria-label="Tirar um: ' + p.nome + '">–</button><span>' + i.q + '</span><button type="button" data-q="1" data-k="' + k + '" aria-label="Mais um: ' + p.nome + '">+</button></div></li>';
       }).join('') +
-      '</ul><div class="g-pe"><div class="g-total"><span>Total das peças</span><strong>' + resumo() + '<small>' + extra() + '</small></strong></div><p>Frete e desenho do bordado você combina com a Sheila. Enviar não gera cobrança.</p><button type="button" class="bt" data-enviar>' + ic('zap') + 'Enviar pedido no WhatsApp</button></div></div>';
+      '</ul>' + dicaKit() + '<div class="g-pe"><div class="g-total"><span>Total das peças</span><strong>' + resumo() + '<small>' + extra() + '</small></strong></div><p>Fotos e bordados do site são ilustrativos: a Sheila envia a arte final para você aprovar antes do pedido. Frete você combina com ela. Enviar não gera cobrança.</p><button type="button" class="bt" data-enviar>' + ic('zap') + 'Enviar pedido no WhatsApp</button></div></div>';
     var n = $('#g-nome'); n.value = nome;
     n.addEventListener('input', function () { n.value = limpa(n.value); campo.value = n.value; escreve(n.value); $('.etiqueta', gaveta).hidden = !nome.trim(); });
     retalhos(gaveta);
@@ -293,13 +305,17 @@
     }
     if ('ir' in b.dataset) $('#catalogo').scrollIntoView();
     if ('enviar' in b.dataset) envia();
+    if (b.dataset.kitTroca) { var kk = b.dataset.kitTroca;
+      D[kk].itens.forEach(function (i) { var x = lista.filter(function (l) { return l.id === i; })[0]; if (x && --x.q < 1) lista.splice(lista.indexOf(x), 1); });
+      var y = lista.filter(function (l) { return l.id === kk; })[0]; if (y) y.q++; else lista.push({ id: kk, op: 0, q: 1 });
+      salva(); desenhaLista(); avisa(D[kk].nome + ' na lista'); mede('trocou_por_kit', { kit: D[kk].nome }); }
   });
   function envia() {
     var t = nome.trim(), L = ['Oi Sheila! Vim pelo site e montei minha lista' + (t ? ' para bordar o nome *' + t + '*' : '') + ':', ''];
     lista.forEach(function (i) { var p = D[i.id], o = p.ops[i.op]; L.push(i.q + 'x ' + p.nome + (o[0] ? ' (' + o[0] + ')' : '') + ': ' + (o[1] === null ? 'sob consulta' : rs(o[1] * i.q))); });
     L.push('', 'Total das peças: ' + resumo() + (extra() ? ', ' + extra() : '') + ', sem frete');
     if (t) L.push('Linha que gostei: ' + Bordado.LINHAS[linha].nome);
-    L.push('', 'Gostaria de ver as opções de temas para esses itens!');
+    L.push('', 'Gostaria de ver as opções de temas para esses itens! Sei que as fotos do site são ilustrativas e quero aprovar a arte final antes do pedido.');
     mede('clique_whatsapp', { origem: 'finalizar_pedido', itens: conta() });
     window.open('https://wa.me/' + ZAP + '?text=' + encodeURIComponent(L.join('\n')), '_blank', 'noopener');
   }
