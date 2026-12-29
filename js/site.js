@@ -220,6 +220,12 @@
   });
   var deKit = function (k) { return D[k].itens.reduce(function (s, i) { return s + D[i].ops[0][1]; }, 0); };
   var nomes = function (l) { l = l.map(function (i) { return D[i].nome.toLowerCase(); }); return l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : l[0]; };
+  function dicaFaixa() {
+    for (var k in D) { var t = D[k].tiers; if (!t) continue; var n = qtdId(k); if (!n) continue;
+      var prox = t.filter(function (x) { return x[0] > n; })[0]; if (!prox) continue;
+      return '<div class="g-kit"><p>Com mais ' + (prox[0] - n) + ' ' + D[k].nome.toLowerCase() + (prox[0] - n > 1 ? 's' : '') + ', cada um passa a sair por <strong>' + rs(prox[1]) + '</strong>.</p></div>';
+    } return '';
+  }
   // sugere fechar o kit quando a lista já tem duas ou mais peças dele
   function dicaKit() {
     for (var k in D) { if (!D[k].itens) continue;
@@ -233,46 +239,93 @@
 
   function abre(id) {
     var p = D[id]; if (!p) return;
-    var im = R + 'img/v3/';
-    var m = (p.video ? ['<video muted loop playsinline ' + (calmo ? 'controls' : 'autoplay') + ' src="' + im + p.video + '.mp4" poster="' + im + p.video + '-capa.webp"></video>'] : [])
-      .concat(p.fotos.map(function (f, i) { return '<img src="' + im + f + '.webp" alt="' + p.nome + ', foto ' + (i + 1) + '">'; }));
-    var viva = nome.trim() && $('.peca[data-id="' + id + '"] .nomeia');
-    if (viva) { var q = viva.cloneNode(true); q.classList.remove('com-nome'); m.unshift(q.outerHTML); }
-    if (!m.length) m = ['<span class="retalho"><canvas width="900" height="334" data-bordado></canvas></span>'];
-    folha.innerHTML = X + '<div class="f-grade"><div class="f-midia"><div class="f-fotos" tabindex="0" aria-label="Fotos">' + m.join('') + '</div>' +
-      (m.length > 1 ? '<span class="f-pos">1 de ' + m.length + '</span>' : '') + (p.ilus ? '<span class="ilus">Imagem ilustrativa</span>' : '') + '</div>' +
-      '<form class="f-txt"><h2 id="f-nome">' + p.nome + '</h2><p class="f-preco">' + valor(p.ops[0][1]) + '</p><p>' + p.desc + '</p>' +
-      (p.ops.length > 1 ? '<div class="f-ops" role="radiogroup" aria-label="Opções">' + p.ops.map(function (o, i) { return '<label><input type="radio" name="op" value="' + i + '"' + (i ? '' : ' checked') + '>' + o[0] + '</label>'; }).join('') + '</div>' : '') +
+    var im = R + 'img/v3/', E = p.eixos, viva = nome.trim() && $('.peca[data-id="' + id + '"] .nomeia');
+    var nb = E ? E.tams.length : 1, ea = E ? E.ini : 0, eb = 0, qn = 1, fotosAgora = null;
+    var opAtual = function () { if (E) return ea * nb + eb; var r = $('[name=op]:checked', folha); return r ? +r.value : 0; };
+    var fotosDe = function (o) { return E ? E.fotos[ea] : p.opf ? p.opf[o] : p.fotos; };
+    function midia(fotos) {
+      var m = (p.video ? ['<video muted loop playsinline ' + (calmo ? 'controls' : 'autoplay') + ' src="' + im + p.video + '.mp4" poster="' + im + p.video + '-capa.webp"></video>'] : [])
+        .concat(fotos.map(function (f, i) { return '<img src="' + im + f + '.webp" alt="' + p.nome + ', foto ' + (i + 1) + '">'; }));
+      if (viva && (!p.nf || fotos.indexOf(p.nf) > -1)) { var q = viva.cloneNode(true); q.classList.remove('com-nome'); if (p.nf) m.splice(m.indexOf('<img src="' + im + p.nf + '.webp" alt="' + p.nome + ', foto ' + (fotos.indexOf(p.nf) + 1) + '">'), 1); m.unshift(q.outerHTML); }
+      return m.length ? m : ['<span class="retalho"><canvas width="900" height="334" data-bordado></canvas></span>'];
+    }
+    var seletor = '';
+    if (E) {
+      var desde = function (k) { return Math.min.apply(null, E.tams.map(function (_, j) { return p.ops[k * nb + j][1]; })); };
+      seletor = '<fieldset class="eixo"><legend>Escolha a linha</legend><div class="op-linhas">' + E.linhas.map(function (l, k) {
+        return '<label class="op-linha"><input type="radio" name="ea" value="' + k + '"' + (k === ea ? ' checked' : '') + '><img src="' + im + l[2] + '-m.webp" alt="" style="object-position:' + l[3] + '"><span><strong>' + l[0] + '</strong><small>' + l[1] + '</small><em>desde ' + rs(desde(k)) + '</em></span></label>';
+      }).join('') + '</div></fieldset><fieldset class="eixo"><legend>Escolha o tamanho</legend><div class="tams">' + E.tams.map(function (z, j) {
+        var k = 30 / 80;
+        return '<label class="tam"><input type="radio" name="eb" value="' + j + '"' + (j === eb ? ' checked' : '') + '><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="' + (17 - z[1] * k / 2) + '" y="' + (17 - z[2] * k / 2) + '" width="' + z[1] * k + '" height="' + z[2] * k + '" rx="1.5"/></svg>' + z[0] + '</label>';
+      }).join('') + '</div><div class="medida"><div class="mesa"><div class="pano"><i class="pw"></i><i class="ph"></i></div></div><p class="uso" aria-live="polite"></p></div></fieldset>';
+    } else if (p.ops.length > 1) seletor = '<div class="f-ops" role="radiogroup" aria-label="Opções">' + p.ops.map(function (o, i) { return '<label><input type="radio" name="op" value="' + i + '"' + (i ? '' : ' checked') + '>' + o[0] + '</label>'; }).join('') + '</div>';
+    if (p.tiers) seletor += '<div class="f-qtd"><span>Quantidade</span><div class="qtd"><button type="button" data-fq="-1" aria-label="Menos um">–</button><span data-fn>1</span><button type="button" data-fq="1" aria-label="Mais um">+</button></div></div><ul class="f-faixas">' +
+      p.tiers.map(function (x, k) { return '<li data-fx="' + k + '"><span>' + (k === p.tiers.length - 1 ? x[0] + ' ou mais' : x[0] + (x[0] > 1 ? ' saquinhos' : ' saquinho')) + '</span><span>' + rs(x[1]) + ' cada</span></li>'; }).join('') + '</ul>';
+    var m0 = midia(fotosAgora = fotosDe(opAtual()));
+    folha.innerHTML = X + '<div class="f-grade"><div class="f-midia"><div class="f-fotos" tabindex="0" aria-label="Fotos">' + m0.join('') + '</div>' +
+      '<span class="f-pos"' + (m0.length > 1 ? '' : ' hidden') + '>1 de ' + m0.length + '</span>' + (p.ilus ? '<span class="ilus">Imagem ilustrativa</span>' : '') + '</div>' +
+      '<form class="f-txt"><h2 id="f-nome">' + p.nome + '</h2><p class="f-preco"></p><p>' + p.desc + '</p>' + seletor +
       (p.itens ? '<div class="f-kit"><ul>' + p.itens.map(function (k) { return '<li><span>' + D[k].nome + '</span><span>' + rs(D[k].ops[0][1]) + '</span></li>'; }).join('') + '</ul><p>Separadas, ' + rs(deKit(id)) + '. No kit você economiza <strong>' + rs(deKit(id) - p.ops[0][1]) + '</strong>.</p></div>' : '') +
       (p.kit ? '<div class="f-kit"><p><strong>Leve no ' + D[p.kit].nome + '</strong>: ' + nomes(D[p.kit].itens) + ' por ' + rs(D[p.kit].ops[0][1]) + '. Separadas, ' + rs(deKit(p.kit)) + '.</p><button type="button" class="bt-txt" data-abrir="' + p.kit + '">Ver o kit</button></div>' : '') +
-      '<dl>' + (p.med ? '<div><dt>Medida</dt><dd>' + p.med + '</dd></div>' : '') + '<div><dt>Inclui</dt><dd>' + p.inc + '</dd></div></dl>' +
-      (nome.trim() && p.fotos.length && !viva ? '<span class="etiqueta"><canvas width="900" height="334" data-bordado></canvas></span>' : '') +
-      '<p class="f-aviso">As fotos e o bordado são ilustrativos. Antes de fechar o pedido, a Sheila envia a arte final para você aprovar.</p><button class="bt">' + (p.itens ? 'Adicionar o kit' : 'Adicionar à lista') + '</button></form></div>';
-    var f = $('form', folha), fx = $('.f-fotos', folha), pos = $('.f-pos', folha);
-    var op = function () { var r = $('[name=op]:checked', f); return r ? +r.value : 0; };
-    f.addEventListener('change', function () { $('.f-preco', folha).textContent = valor(p.ops[op()][1]); });
-    f.addEventListener('submit', function (e) { e.preventDefault(); junta(id, op()); folha.close(); });
-    if (pos) fx.addEventListener('scroll', function () { pos.textContent = Math.round(fx.scrollLeft / fx.clientWidth) + 1 + ' de ' + m.length; }, { passive: true });
-    retalhos(folha); mostra(folha); if (viva) borda($('.nomeia', folha), true); folha.scrollTop = 0; mede('ver_produto', { item: p.nome });
+      '<dl>' + (p.med && !E ? '<div><dt>Medida</dt><dd>' + p.med + '</dd></div>' : '') + '<div><dt>Inclui</dt><dd class="f-inc"></dd></div></dl>' +
+      (nome.trim() && (p.fotos.length || p.opf) ? '<span class="etiqueta" hidden><canvas width="900" height="334" data-bordado></canvas></span>' : '') +
+      '<p class="f-aviso">As fotos e o bordado são ilustrativos. Antes de fechar o pedido, a Sheila envia a arte final para você aprovar.</p><button class="bt"></button></form></div>';
+    var f = $('form', folha), fx = $('.f-fotos', folha), pos = $('.f-pos', folha), pr = $('.f-preco', f), mt = m0.length;
+    function galeria(fotos) {
+      if (fotos === fotosAgora) return; fotosAgora = fotos;
+      var troca = function () {
+        var m = midia(fotos); mt = m.length; fx.innerHTML = m.join(''); fx.scrollLeft = 0; pos.hidden = mt < 2; pos.textContent = '1 de ' + mt;
+        retalhos(fx); var nv = $('.nomeia', fx); if (nv) borda(nv, false); fx.classList.remove('sai');
+      };
+      if (calmo) troca(); else { fx.classList.add('sai'); setTimeout(troca, 230); }
+    }
+    function atualiza(anim) {
+      var o = opAtual(), v = p.ops[o][1], u, txt, bt;
+      if (p.tiers) {
+        u = p.tiers.reduce(function (a, x) { return qn >= x[0] ? x[1] : a; }, p.tiers[0][1]);
+        txt = rs(u * qn) + (qn > 1 ? '<small>' + rs(u) + ' cada' + (u < p.tiers[0][1] ? ', economia de ' + rs((p.tiers[0][1] - u) * qn) : '') + '</small>' : '');
+        bt = 'Adicionar ' + qn + (qn > 1 ? ' saquinhos' : ' saquinho') + ' por ' + rs(u * qn);
+        $('[data-fn]', f).textContent = qn; $$('[data-fx]', f).forEach(function (li, k) { li.classList.toggle('on', u === p.tiers[k][1]); });
+      } else if (p.itens) { txt = '<s>' + rs(deKit(id)) + '</s> ' + rs(v); bt = 'Adicionar o kit por ' + rs(v); }
+      else { txt = v === null ? 'Sob consulta' : (p.apartir ? 'A partir de ' : '') + rs(v); bt = v === null || p.apartir ? 'Adicionar à lista' : 'Adicionar por ' + rs(v); }
+      pr.innerHTML = txt; $('.bt', f).textContent = bt;
+      if (anim && !calmo) { pr.classList.remove('troca'); void pr.offsetWidth; pr.classList.add('troca'); }
+      var inc = p.opi ? p.opi[o] : p.inc; $('.f-inc', f).textContent = inc;
+      var et = $('.etiqueta', f); if (et) et.hidden = !/nome/i.test(inc) || /sem nome/i.test(inc) || !!$('.nomeia', fx);
+      if (E) {
+        var z = E.tams[eb], k = 1.35, pa = $('.pano', f);
+        pa.style.width = z[1] * k + 'px'; pa.style.height = z[2] * k + 'px';
+        $('.pw', f).textContent = z[1] + ' cm'; $('.ph', f).textContent = z[2] + ' cm';
+        $('.uso', f).innerHTML = '<strong>Fralda ' + z[0].toLowerCase() + ', linha ' + E.linhas[ea][0].toLowerCase() + '</strong>' + z[3] + '.';
+      }
+      galeria(fotosDe(o));
+    }
+    f.addEventListener('change', function (e) { if (e.target.name === 'ea') ea = +e.target.value; if (e.target.name === 'eb') eb = +e.target.value; atualiza(true); });
+    f.addEventListener('click', function (e) { var b = e.target.closest('[data-fq]'); if (!b) return; qn = Math.max(1, Math.min(20, qn + +b.dataset.fq)); atualiza(true); });
+    f.addEventListener('submit', function (e) { e.preventDefault(); junta(id, opAtual(), qn); folha.close(); });
+    fx.addEventListener('scroll', function () { pos.textContent = Math.round(fx.scrollLeft / fx.clientWidth) + 1 + ' de ' + mt; }, { passive: true });
+    atualiza(false); retalhos(folha); mostra(folha); if (viva && $('.nomeia', fx)) borda($('.nomeia', fx), true); folha.scrollTop = 0; mede('ver_produto', { item: p.nome });
   }
 
   // ---------- lista ----------
   var lista = le('lista_v3', []); if (!Array.isArray(lista)) lista = [];
   lista = lista.filter(function (i) { return i && D[i.id] && D[i.id].ops[i.op] && i.q > 0; });
-  var total = function () { return lista.reduce(function (s, i) { return s + (D[i.id].ops[i.op][1] || 0) * i.q; }, 0); };
+  var qtdId = function (id) { return lista.reduce(function (s, i) { return s + (i.id === id ? i.q : 0); }, 0); };
+  var unit = function (i) { var p = D[i.id], v = p.ops[i.op][1]; if (v === null || !p.tiers) return v; var n = qtdId(i.id); return p.tiers.reduce(function (a, x) { return n >= x[0] ? x[1] : a; }, v); };
+  var total = function () { return lista.reduce(function (s, i) { return s + (unit(i) || 0) * i.q; }, 0); };
   var conta = function () { return lista.reduce(function (s, i) { return s + i.q; }, 0); };
-  var consulta = function () { return lista.some(function (i) { return D[i.id].ops[i.op][1] === null; }); };
+  var consulta = function () { return lista.some(function (i) { return D[i.id].ops[i.op][1] === null || D[i.id].apartir; }); };
   var resumo = function () { return total() ? rs(total()) : 'Sob consulta'; };
-  var extra = function () { return total() && consulta() ? 'mais itens sob consulta' : ''; };
+  var extra = function () { return total() && consulta() ? 'mais ajustes a confirmar com a Sheila' : ''; };
   function salva() {
     guarda('lista_v3', lista);
     var n = conta(), b = $('[data-n]');
     b.hidden = $('.fita').hidden = !n; b.textContent = n;
     $('[data-fita-n]').textContent = n + (n > 1 ? ' peças' : ' peça'); $('[data-fita-total]').textContent = resumo();
   }
-  function junta(id, op) {
-    var x = lista.filter(function (i) { return i.id === id && i.op === op; })[0];
-    if (x) x.q++; else lista.push({ id: id, op: op, q: 1 });
+  function junta(id, op, n) {
+    n = n || 1; var x = lista.filter(function (i) { return i.id === id && i.op === op; })[0];
+    if (x) x.q += n; else lista.push({ id: id, op: op, q: n });
     salva(); avisa(D[id].nome + ' na lista'); mede('adicionar_lista', { produto: D[id].nome });
     var b = $('.abre-lista'); b.classList.remove('pula'); void b.offsetWidth; b.classList.add('pula');
     var m = $('[data-mais="' + id + '"]'); m.classList.add('ok'); setTimeout(function () { m.classList.remove('ok'); }, 900);
@@ -289,10 +342,10 @@
     gaveta.innerHTML = X + '<div class="g-in"><h2 id="g-tit">Minha lista</h2><div class="g-nome"><span class="etiqueta"' + (nome.trim() ? '' : ' hidden') + '><canvas width="900" height="334" data-bordado></canvas></span><label for="g-nome">Nome para bordar</label><input id="g-nome" maxlength="16" autocomplete="off" placeholder="Ainda não sei"></div><ul class="g-itens">' +
       lista.map(function (i, k) {
         var p = D[i.id], o = p.ops[i.op];
-        return '<li>' + (p.fotos[0] ? '<img src="' + R + 'img/v3/' + p.fotos[0] + '-m.webp" alt="">' : '<span class="g-sem"></span>') + '<div><strong>' + p.nome + '</strong>' + (o[0] ? '<small>' + o[0] + '</small>' : '') + '<small>' + valor(o[1]) + '</small></div>' +
+        return '<li>' + (p.fotos[0] ? '<img src="' + R + 'img/v3/' + p.fotos[0] + '-m.webp" alt="">' : '<span class="g-sem"></span>') + '<div><strong>' + p.nome + '</strong>' + (o[0] ? '<small>' + o[0] + '</small>' : '') + '<small>' + (o[1] === null ? 'Sob consulta' : (p.apartir ? 'A partir de ' : '') + rs(unit(i)) + (p.tiers ? ' cada' : '')) + '</small></div>' +
           '<div class="qtd"><button type="button" data-q="-1" data-k="' + k + '" aria-label="Tirar um: ' + p.nome + '">–</button><span>' + i.q + '</span><button type="button" data-q="1" data-k="' + k + '" aria-label="Mais um: ' + p.nome + '">+</button></div></li>';
       }).join('') +
-      '</ul>' + dicaKit() + '<div class="g-pe"><div class="g-total"><span>Total das peças</span><strong>' + resumo() + '<small>' + extra() + '</small></strong></div><p>Fotos e bordados do site são ilustrativos: a Sheila envia a arte final para você aprovar antes do pedido. Frete você combina com ela. Enviar não gera cobrança.</p><button type="button" class="bt" data-enviar>' + ic('zap') + 'Enviar pedido no WhatsApp</button></div></div>';
+      '</ul>' + dicaKit() + dicaFaixa() + '<div class="g-pe"><div class="g-total"><span>Total das peças</span><strong>' + resumo() + '<small>' + extra() + '</small></strong></div><p>Fotos e bordados do site são ilustrativos: a Sheila envia a arte final para você aprovar antes do pedido. Frete você combina com ela. Enviar não gera cobrança.</p><button type="button" class="bt" data-enviar>' + ic('zap') + 'Enviar pedido no WhatsApp</button></div></div>';
     var n = $('#g-nome'); n.value = nome;
     n.addEventListener('input', function () { n.value = limpa(n.value); campo.value = n.value; escreve(n.value); $('.etiqueta', gaveta).hidden = !nome.trim(); });
     retalhos(gaveta);
@@ -312,7 +365,7 @@
   });
   function envia() {
     var t = nome.trim(), L = ['Oi Sheila! Vim pelo site e montei minha lista' + (t ? ' para bordar o nome *' + t + '*' : '') + ':', ''];
-    lista.forEach(function (i) { var p = D[i.id], o = p.ops[i.op]; L.push(i.q + 'x ' + p.nome + (o[0] ? ' (' + o[0] + ')' : '') + ': ' + (o[1] === null ? 'sob consulta' : rs(o[1] * i.q))); });
+    lista.forEach(function (i) { var p = D[i.id], o = p.ops[i.op]; L.push(i.q + 'x ' + p.nome + (o[0] ? ' (' + o[0] + ')' : '') + ': ' + (o[1] === null ? 'sob consulta' : (p.apartir ? 'a partir de ' : '') + rs(unit(i) * i.q) + (p.tiers && i.q > 1 ? ' (' + rs(unit(i)) + ' cada)' : ''))); });
     L.push('', 'Total das peças: ' + resumo() + (extra() ? ', ' + extra() : '') + ', sem frete');
     if (t) L.push('Linha que gostei: ' + Bordado.LINHAS[linha].nome);
     L.push('', 'Gostaria de ver as opções de temas para esses itens! Sei que as fotos do site são ilustrativas e quero aprovar a arte final antes do pedido.');

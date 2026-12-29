@@ -17,7 +17,7 @@ F = {
  'toalha-fralda-1': ('TOALHA-FRALDA-01.jpeg', (0, .08, 1, .83)), 'toalha-fralda-2': ('TOALHA-FRALDA-06.jpeg', (0, .05, 1, .80)),
  'toalha-fralda-3': ('TOALHA-FRALDA-03.jpeg', (0, .10, 1, .85)),
  'toalha-ludica-1': ('TOALHA-CAPUZ-LUDICA-02.jpeg', (.15, 0, .83, 1)), 'toalha-ludica-2': ('TOALHA-CAPUZ-LUDICA-03.jpeg', (.14, .335, .86, .668)),
- 'toalha-simples-1': ('TOALHA-SIMPLES-01.jpeg', (.24, .20, 1, .77)),
+ 'toalha-simples-1': ('TOALHA-SIMPLES-01.jpeg', (.20, .14, 1, .74)),
  'cueiro-1': ('CUEIRO-01.jpeg', (.08, 0, .55, 1)), 'cueiro-2': ('CUEIRO-03.jpeg', (.02, 0, .52, 1)),
  'manta-1': ('MANTA-COBERTOR-02.jpeg', (0, .04, 1, .79)),
  'fralda-basica-1': ('FRALDA-PICUETA-01.jpeg', (0, .12, 1, .87)), 'fralda-basica-2': ('FRALDA-PICUETA-02.jpeg', (.28, 0, .70, 1)),
@@ -36,7 +36,11 @@ F = {
  'higiene-1': ('HIGIENE-02.jpeg', (0, .18, 1, .93)),
  # V7: kit passeio (fotos de 29/12/2026)
  'porta-fraldas-1': ('PORTA-FRALDAS-SLIM-01.png', (0, .16, 1, .775)), 'trocador-slim-1': ('TROCADOR-SLIM-01.png', (0, .10, 1, .715)),
- 'necessaire-3': ('NECESSAIRE-BASICA-01.png', (0, .15, 1, .765)), 'kit-passeio-1': ('KIT-PASSEIO-01.png', (.14, 0, .89, 1)),
+ 'necessaire-3': ('NECESSAIRE-BASICA-01.png', (0, .15, 1, .765)),
+ # V8 (29/12/2026)
+ 'cueiro-3': ('CUEIRO-DANIEL-01.png', (0, .25, 1, .865)), 'manta-baby-1': ('MANTA-BABY-01.jpg', (.09, 0, .91, 1)),
+ 'fralda-luxo-3': ('FRALDA-LUXO-03.jpg', (0, .02, 1, .98)), 'fralda-basica-3': ('FRALDA-PICUETA-03.jpg', (.031, 0, .969, 1)),
+ 'fralda-basica-4': ('FRALDA-PICUETA-04.jpg', (.03, 0, .97, 1)), 'kit-passeio-1': ('KIT-PASSEIO-01.png', (.14, 0, .89, 1)),
 }
 reais = {f.lower(): f for f in os.listdir(SRC)}
 def salva(im, nome):
@@ -57,7 +61,7 @@ def quadro(video, seg, nome, rec=(0, .1, 1, .85)):
     v = cv2.VideoCapture(SRC + video); v.set(cv2.CAP_PROP_POS_MSEC, seg * 1000); ok, f = v.read()
     im = Image.fromarray(cv2.cvtColor(f, cv2.COLOR_BGR2RGB)); w, h = im.size
     salva(im.crop((int(rec[0]*w), int(rec[1]*h), int(rec[2]*w), int(rec[3]*h))), nome)
-quadro('ROUPAO-CAPUZ-VIDEO-01.mp4', 12, 'roupao-1')
+quadro('ROUPAO-CAPUZ-VIDEO-01.mp4', 0, 'roupao-1', (0, .06, 1, .81))
 quadro('TROCADOR-VIDEO-01.mp4', 26, 'trocador-1', (0, 0, 1, .75))
 
 # ---------- hero: a fralda do Luca sem o nome ----------

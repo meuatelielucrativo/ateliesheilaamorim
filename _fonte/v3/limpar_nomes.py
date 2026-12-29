@@ -10,11 +10,13 @@ P = {
  'fralda-luxo-1': ((150, 208, 294, 273), 26, (100, 150, 290, 205), 'dif'),
  'manta-1': ((112, 412, 450, 545), 0, None, 'rosa'),
  'cueiro-1': ((62, 208, 290, 330), 9, (60, 150, 250, 205), 'dif'),
- 'toalha-simples-1': ((0, 172, 425, 476), 11, (20, 480, 420, 545), 'dif'),
+ 'toalha-simples-1': ((3, 227, 428, 516), 11, (43, 520, 423, 582), 'dif'),
  # V7 (caixas em fração da foto, convertidas abaixo)
  'porta-fraldas-1': ([(.52, .48, .876, .648)], 18, (.55, .385, .85, .47), 'dif'),
  'trocador-slim-1': ([(.55, .49, .935, .668)], 18, (.60, .40, .90, .485), 'dif'),
  'necessaire-3': ([(.495, .47, .865, .635)], 18, (.55, .365, .85, .46), 'dif'),
+ 'cueiro-3': ([(.12, .56, .86, .76)], 12, None, 'dif'),
+ 'manta-baby-1': ([(0, .49, .45, .78), (.45, .53, .68, .78)], 0, (.66, .62, .88, .74), 'verde'),
  'kit-passeio-1': ([(.36, .16, .605, .255), (.655, .375, 1.0, .47), (.528, .66, .96, .80)], 20, (.64, .55, .92, .625), 'dif'),
 }
 for nome, (cx, lim, ret, modo) in P.items():
@@ -23,6 +25,8 @@ for nome, (cx, lim, ret, modo) in P.items():
     lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB).astype(np.float32)
     if modo == 'rosa':                                  # linha pink forte sobre manta clara
         h = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); m = ((h[..., 0] > 155) | (h[..., 0] < 4)) & (h[..., 1] > 88)
+    elif modo == 'verde':                               # linha verde forte sobre plush menta
+        h = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); m = (h[..., 0] > 38) & (h[..., 0] < 82) & (h[..., 1] > 110)
     else:                                               # o que foge da cor média do tecido em volta
         fundo = cv2.medianBlur(im, 151); fl = cv2.cvtColor(fundo, cv2.COLOR_BGR2LAB).astype(np.float32)
         m = np.sqrt(((cv2.GaussianBlur(lab, (0, 0), 1.2) - fl) ** 2).sum(2)) > lim
