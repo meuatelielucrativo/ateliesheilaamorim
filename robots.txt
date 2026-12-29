@@ -1,13 +1,16 @@
-# ============================================================
-# Atelier Sheila Amorim - Instruções para robôs de busca
-# Doc: https://developers.google.com/search/docs/crawling-indexing/robots/intro
-# ============================================================
-
-# Todos os robôs de busca (Google, Bing, DuckDuckGo, etc.)
+# Buscadores e assistentes de IA podem ler e citar o site
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
 User-agent: *
-
-# Permite acessar tudo
 Allow: /
 
-# Localização do mapa do site
 Sitemap: https://ateliersheilaamorim.com.br/sitemap.xml
