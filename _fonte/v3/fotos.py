@@ -14,37 +14,64 @@ def nivela(im):
 
 # nome de saída: (arquivo, recorte em fração da foto: x0, y0, x1, y1)
 F = {
- 'toalha-fralda-1': ('TOALHA-FRALDA-01.jpeg', (0, .08, 1, .83)), 'toalha-fralda-2': ('TOALHA-FRALDA-06.jpeg', (0, .05, 1, .80)),
- 'toalha-fralda-3': ('TOALHA-FRALDA-03.jpeg', (0, .10, 1, .85)),
- 'toalha-ludica-1': ('TOALHA-CAPUZ-LUDICA-02.jpeg', (.15, 0, .83, 1)), 'toalha-ludica-2': ('TOALHA-CAPUZ-LUDICA-03.jpeg', (.14, .335, .86, .668)),
- 'toalha-simples-1': ('TOALHA-SIMPLES-01.jpeg', (.20, .14, 1, .74)),
- 'cueiro-1': ('CUEIRO-01.jpeg', (.08, 0, .55, 1)), 'cueiro-2': ('CUEIRO-03.jpeg', (.02, 0, .52, 1)),
- 'manta-1': ('MANTA-COBERTOR-02.jpeg', (0, .04, 1, .79)),
- 'fralda-basica-1': ('FRALDA-PICUETA-01.jpeg', (0, .12, 1, .87)), 'fralda-basica-2': ('FRALDA-PICUETA-02.jpeg', (.28, 0, .70, 1)),
- 'fralda-luxo-1': ('FRALDA-LUXO-01.jpeg', (0, .06, 1, .81)), 'fralda-luxo-2': ('FRALDA-LUXO-02.jpeg', (0, .05, 1, .80)),
- 'babita-1': ('BABITA-01.jpeg', (0, .17, 1, .92)),
- 'naninha-1': ('NANINHA-04.jpeg', (0, .03, 1, .78)), 'naninha-2': ('NANINHA-01.jpeg', (0, .10, 1, .85)),
- 'naninha-3': ('NANINHA-05.jpeg', (0, .05, 1, .80)), 'naninha-4': ('NANINHA-03.jpeg', (0, .12, 1, .87)),
- 'touca-1': ('TOUCA-RN.jpeg', (.12, .16, .92, .62)),
- 'babador-1': ('BABADOR-01.jpeg', (0, .12, 1, .87)), 'babador-2': ('BABADOR-02.jpeg', (0, .10, 1, .85)),
- 'tag-1': ('CHAVEIRO-01.JPEG', (.10, 0, .64, 1)), 'tag-2': ('CHAVEIRO-05.jpeg', (.17, .22, .74, 1)),
+ 'toalha-fralda-4': ('TOALHA-FRALDA-02.jpeg', (0, .2, 1, .95)), 'toalha-fralda-5': ('TOALHA-FRALDA-05.jpeg', (0, .08, 1, .83)),
+ 'toalha-fralda-1': ('TOALHA-FRALDA-01.jpeg', (0, 0.08, 1, 0.83)),
+ 'toalha-fralda-2': ('TOALHA-FRALDA-06.jpeg', (0, 0.05, 1, 0.8)),
+ 'toalha-fralda-3': ('TOALHA-FRALDA-03.jpeg', (0, 0.1, 1, 0.85)),
+ 'toalha-ludica-1': ('TOALHA-CAPUZ-LUDICA-02.jpeg', (0.15, 0, 0.83, 1)),
+ 'toalha-ludica-2': ('TOALHA-CAPUZ-LUDICA-03.jpeg', (0, .335, 1, .665)),
+ 'toalha-simples-1': ('TOALHA-SIMPLES-01.jpeg', (.2, 0, 1, 1)),
+ 'cueiro-1': ('CUEIRO-01.jpeg', (0.08, 0, 0.55, 1)),
+ 'cueiro-2': ('CUEIRO-03.jpeg', (0.02, 0, 0.52, 1)),
+ 'manta-1': ('MANTA-COBERTOR-02.jpeg', (0, 0.04, 1, 0.79)),
+ 'fralda-basica-1': ('FRALDA-PICUETA-01.jpeg', (0, 0.12, 1, 0.87)),
+ 'fralda-basica-2': ('FRALDA-PICUETA-02.jpeg', (0.28, 0, 0.7, 1)),
+ 'fralda-luxo-1': ('FRALDA-LUXO-01.jpeg', (0, 0.06, 1, 0.81)),
+ 'fralda-luxo-2': ('FRALDA-LUXO-02.jpeg', (0, 0.05, 1, 0.8)),
+ 'babita-1': ('BABITA-01.jpeg', (0, 0.17, 1, 0.92)),
+ 'naninha-1': ('NANINHA-04.jpeg', (0, 0.03, 1, 0.78)),
+ 'naninha-2': ('NANINHA-01.jpeg', (0, 0.1, 1, 0.85)),
+ 'naninha-3': ('NANINHA-05.jpeg', (0, 0.05, 1, 0.8)),
+ 'naninha-4': ('NANINHA-03.jpeg', (0, 0.12, 1, 0.87)),
+ 'touca-1': ('TOUCA-RN.jpeg', (0.12, 0.16, 0.92, 0.62)),
+ 'babador-1': ('BABADOR-01.jpeg', (0, 0, 1, 1)),
+ 'babador-2': ('BABADOR-02.jpeg', (0, 0.1, 1, 0.85)),
+ 'tag-1': ('CHAVEIRO-01.JPEG', (0.0851, 0.0, 0.6549, 1.0)),
+ 'tag-2': ('CHAVEIRO-05.jpeg', (.17, .22, .74, 1)),
  'batismo-1': ('TOALHA-BATISMO-02.jpeg', (0, 0, 1, 1)),
- 'necessaire-1': ('NECESSAIRE-BABY-BASIC-01.JPEG', (0, .08, 1, .83)), 'necessaire-2': ('NECESSAIRE-BABY-BASIC-02.JPEG', (0, 0, 1, 1)),
- 'saquinho-1': ('ORGANIZADOR-01.JPEG', (.18, 0, .74, 1)), 'organizador-1': ('ORGANIZADOR-031.JPEG', (.22, 0, .73, 1)),
- 'toalhinha-1': ('TOALHINHA-ESCOLAR-01.jpeg', (.08, 0, .50, 1)), 'toalhinha-2': ('TOALHINHA-ESCOLAR-02.jpeg', (0, .12, 1, .87)),
- 'estojo-1': ('ESTOJO-01.jpeg', (.2, 0, .76, 1)), 'kit-saquinhos-1': ('ORGANIZADOR-07.JPEG', (.02, 0, .45, 1)),
- 'higiene-1': ('HIGIENE-02.jpeg', (0, .18, 1, .93)),
- # V7: kit passeio (fotos de 29/12/2026)
- 'porta-fraldas-1': ('PORTA-FRALDAS-SLIM-01.png', (0, .16, 1, .775)), 'trocador-slim-1': ('TROCADOR-SLIM-01.png', (0, .10, 1, .715)),
- 'necessaire-3': ('NECESSAIRE-BASICA-01.png', (0, .15, 1, .765)),
- # V8 (29/12/2026)
- 'cueiro-3': ('CUEIRO-DANIEL-01.png', (0, .25, 1, .865)), 'manta-baby-1': ('MANTA-BABY-01.jpg', (.09, 0, .91, 1)),
- 'fralda-luxo-3': ('FRALDA-LUXO-03.jpg', (0, .02, 1, .98)), 'fralda-basica-3': ('FRALDA-PICUETA-03.jpg', (.031, 0, .969, 1)),
- 'fralda-basica-4': ('FRALDA-PICUETA-04.jpg', (.03, 0, .97, 1)), 'kit-passeio-1': ('KIT-PASSEIO-01.png', (.14, 0, .89, 1)),
+ 'necessaire-1': ('NECESSAIRE-BABY-BASIC-01.JPEG', (0, 0.08, 1, 0.83)),
+ 'necessaire-2': ('NECESSAIRE-BABY-BASIC-02.JPEG', (0, 0, 1, 1)),
+ 'saquinho-1': ('ORGANIZADOR-01.JPEG', (0, 0, 1, 1)),
+ 'organizador-1': ('ORGANIZADOR-031.JPEG', (0.22, 0, 0.73, 1)),
+ 'toalhinha-1': ('TOALHINHA-ESCOLAR-01.jpeg', (0, 0, 1, 1)),
+ 'toalhinha-2': ('TOALHINHA-ESCOLAR-02.jpeg', (0.0, 0.1058, 1.0, 0.8842)),
+ 'estojo-1': ('ESTOJO-01.jpeg', (0.2, 0, 0.76, 1)),
+ 'kit-saquinhos-1': ('ORGANIZADOR-07.JPEG', (0, 0, 1, 1)),
+ 'higiene-1': ('HIGIENE-02.jpeg', (0, 0.18, 1, 0.93)),
+ 'porta-fraldas-1': ('PORTA-FRALDAS-SLIM-01.png', (0, 0.16, 1, 0.775)),
+ 'trocador-slim-1': ('TROCADOR-SLIM-01.png', (0, 0.1, 1, 0.715)),
+ 'necessaire-3': ('NECESSAIRE-BASICA-01.png', (0, 0.15, 1, 0.765)),
+ 'cueiro-3': ('CUEIRO-DANIEL-01.png', (0, 0.25, 1, 0.865)),
+ 'manta-baby-1': ('MANTA-BABY-01.jpg', (0.09, 0, 0.91, 1)),
+ 'fralda-luxo-3': ('FRALDA-LUXO-03.jpg', (0, 0.02, 1, 0.98)),
+ 'fralda-basica-3': ('FRALDA-PICUETA-03.jpg', (0.031, 0, 0.969, 1)),
+ 'fralda-basica-4': ('FRALDA-PICUETA-04.jpg', (0.03, 0, 0.97, 1)),
+ 'estojo-2': ('ESTOJO-MAITE-01.png', (0, 0.22, 1, 0.97)),
+ 'estojo-3': ('ESTOJO-TRIO-01.png', (0, 0, 1, 0.615)),
+ 'estojo-4': ('ESTOJO-MARCIA-01.png', (0, 0.1, 1, 0.715)),
+ 'estojo-5': ('ESTOJO-INTERIOR-01.png', (0, 0.25, 1, 1)),
+ 'kit-passeio-1': ('KIT-PASSEIO-01.png', (0.14, 0, 0.89, 1)),
 }
 reais = {f.lower(): f for f in os.listdir(SRC)}
+# fotos horizontais ou com faixas: entram inteiras, com a própria foto desfocada ao fundo
+INTEIRA = {'toalhinha-1', 'kit-saquinhos-1', 'saquinho-1', 'babador-1', 'toalha-ludica-2'}
 def salva(im, nome):
-    im = nivela(ImageOps.fit(im, (720, 960), Image.LANCZOS))
+    if nome in INTEIRA:
+        from PIL import ImageFilter
+        fundo = ImageOps.fit(im, (720, 960), Image.LANCZOS).filter(ImageFilter.GaussianBlur(30))
+        fundo = Image.blend(fundo, Image.new('RGB', fundo.size, (250, 249, 246)), .72)
+        f = im.copy(); f.thumbnail((720, 960), Image.LANCZOS); fundo.paste(f, ((720 - f.width) // 2, (960 - f.height) // 2)); im = fundo
+    im = nivela(im if nome in INTEIRA else ImageOps.fit(im, (720, 960), Image.LANCZOS))
     im.save(f'{OUT}{nome}.webp', quality=80, method=6)
     im.resize((420, 560), Image.LANCZOS).save(f'{OUT}{nome}-m.webp', quality=76, method=6)
 for nome, (arq, (a, b, c, d)) in F.items():

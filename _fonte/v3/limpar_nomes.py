@@ -4,6 +4,7 @@ import numpy as np, cv2
 from PIL import Image
 D = 'img/v3/'
 # foto: (caixa do nome, limiar, retalho limpo do mesmo tecido, modo), medidas numa foto de 480 x 640
+ABERTO = {'tag-1', 'tag-2', 'toalha-ludica-2', 'toalhinha-2'}
 P = {
  'toalha-fralda-3': ((76, 160, 428, 390), 15, (110, 392, 450, 470), 'dif'),
  'naninha-1': ((118, 446, 338, 520), 16, None, 'dif'),
@@ -11,13 +12,13 @@ P = {
  'manta-1': ((112, 412, 450, 545), 0, None, 'rosa'),
  'cueiro-1': ((62, 208, 290, 330), 9, (60, 150, 250, 205), 'dif'),
  'toalha-simples-1': ((3, 227, 428, 516), 11, (43, 520, 423, 582), 'dif'),
- # V7 (caixas em fração da foto, convertidas abaixo)
- 'porta-fraldas-1': ([(.52, .48, .876, .648)], 18, (.55, .385, .85, .47), 'dif'),
- 'trocador-slim-1': ([(.55, .49, .935, .668)], 18, (.60, .40, .90, .485), 'dif'),
- 'necessaire-3': ([(.495, .47, .865, .635)], 18, (.55, .365, .85, .46), 'dif'),
- 'cueiro-3': ([(.12, .56, .86, .76)], 12, None, 'dif'),
- 'manta-baby-1': ([(0, .49, .45, .78), (.45, .53, .68, .78)], 0, (.66, .62, .88, .74), 'verde'),
- 'kit-passeio-1': ([(.36, .16, .605, .255), (.655, .375, 1.0, .47), (.528, .66, .96, .80)], 20, (.64, .55, .92, .625), 'dif'),
+ 'porta-fraldas-1': ([(0.52, 0.48, 0.876, 0.648)], 18, (0.55, 0.385, 0.85, 0.47), 'dif'),
+ 'trocador-slim-1': ([(0.55, 0.49, 0.935, 0.668)], 18, (0.6, 0.4, 0.9, 0.485), 'dif'),
+ 'necessaire-3': ([(0.495, 0.47, 0.865, 0.635)], 18, (0.55, 0.365, 0.85, 0.46), 'dif'),
+ 'cueiro-3': ([(0.12, 0.56, 0.86, 0.76)], 12, None, 'dif'),
+ 'manta-baby-1': ([(0, 0.49, 0.45, 0.78), (0.45, 0.53, 0.68, 0.78)], 0, (0.66, 0.62, 0.88, 0.74), 'verde'),
+ 'estojo-2': ([(0.25, 0.39, 0.8, 0.585)], 12, None, 'dif'),
+ 'kit-passeio-1': ([(0.36, 0.16, 0.605, 0.255), (0.655, 0.375, 1.0, 0.47), (0.528, 0.66, 0.96, 0.8)], 20, (0.64, 0.55, 0.92, 0.625), 'dif'),
 }
 for nome, (cx, lim, ret, modo) in P.items():
     im = cv2.cvtColor(np.asarray(Image.open(D + nome + '.webp').convert('RGB')), cv2.COLOR_RGB2BGR)
@@ -32,7 +33,7 @@ for nome, (cx, lim, ret, modo) in P.items():
         m = np.sqrt(((cv2.GaussianBlur(lab, (0, 0), 1.2) - fl) ** 2).sum(2)) > lim
     k = np.zeros(im.shape[:2], np.uint8)
     for x0, y0, x1, y1 in cxs: k[y0:y1, x0:x1] = m[y0:y1, x0:x1].astype(np.uint8) * 255
-    if nome == 'cueiro-1':                              # não encosta na fita rosa
+    if nome == 'cueiro-1' and 'cueiro-1' not in ABERTO:                              # não encosta na fita rosa
         yy, xx = np.mgrid[:im.shape[0], :im.shape[1]]; k[yy > 486 - .15 * (xx - 70)] = 0
     k = cv2.morphologyEx(k, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
     k = cv2.dilate(k, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
