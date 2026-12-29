@@ -327,5 +327,6 @@
   if (fil) fil.addEventListener('ended', function () { fil.controls = false; fil.parentNode.classList.remove('tocando'); fil.load(); });
 
   salva();
-  if (D[location.hash.slice(1)]) abre(location.hash.slice(1));
+  var velho = { 'fralda-luxo': 'fraldas', 'fralda-basica': 'fraldas', babador: 'babador-babita', babita: 'babador-babita' }, ha = velho[location.hash.slice(1)] || location.hash.slice(1);
+  if (D[ha]) abre(ha);
 })();
