@@ -21,6 +21,7 @@ F = {
  'toalha-ludica-1': ('TOALHA-CAPUZ-LUDICA-02.jpeg', (0.15, 0, 0.83, 1)),
  'toalha-ludica-2': ('TOALHA-CAPUZ-LUDICA-03.jpeg', (0, .335, 1, .665)),
  'toalha-simples-1': ('TOALHA-SIMPLES-01.jpeg', (.2, 0, 1, 1)),
+ 'toalha-simples-2': ('TOALHA-SIMPLES-JOAO-01.png', (0, 0, 1, 1)), 'roupao-2': ('ROUPAO-INTEIRO-01.png', (0, 0, 1, 1)),
  'cueiro-1': ('CUEIRO-01.jpeg', (0.08, 0, 0.55, 1)),
  'cueiro-2': ('CUEIRO-03.jpeg', (0.02, 0, 0.52, 1)),
  'manta-1': ('MANTA-COBERTOR-02.jpeg', (0, 0.04, 1, 0.79)),
@@ -64,7 +65,7 @@ F = {
 }
 reais = {f.lower(): f for f in os.listdir(SRC)}
 # fotos horizontais ou com faixas: entram inteiras, com a própria foto desfocada ao fundo
-INTEIRA = {'toalhinha-1', 'kit-saquinhos-1', 'saquinho-1', 'babador-1', 'toalha-ludica-2'}
+INTEIRA = {'roupao-2', 'toalhinha-1', 'kit-saquinhos-1', 'saquinho-1', 'babador-1', 'toalha-ludica-2'}
 def salva(im, nome):
     if nome in INTEIRA:
         from PIL import ImageFilter

@@ -2,7 +2,7 @@
 # Para mudar produto, preço ou texto: edite aqui e rode  python _fonte/v3/montar.py
 import json, html, re
 from urllib.parse import quote
-V = 'v8b'
+V = 'v8c'
 ZAP = '5522988241470'
 CATS = [('banho', 'Banho', 'Toalha de bebê com capuz e roupão bordados com nome', 'Banho com o nome bordado.', 'Toalhas com capuz, roupões e toalha de batismo bordados com nome e tema.'),
         ('dia-a-dia', 'Dia a dia', 'Fralda de boca, naninha e manta de bebê bordadas com nome', 'O que o bebê usa todos os dias.', 'Fraldas de boca, babadores, naninhas, mantas, cueiros e touquinha bordados com nome e tema.'),
@@ -15,7 +15,7 @@ P = [
  ('fraldas', 'Fralda de boca, ombro e passeio', 'dia-a-dia', ['fralda-luxo-1', 'fralda-luxo-3', 'fralda-luxo-2', 'fralda-basica-3', 'fralda-basica-1', 'fralda-basica-4', 'fralda-basica-2'], [('Linha básica, de boca', 45), ('Linha básica, de ombro', 55), ('Linha básica, de passeio', 70), ('Linha luxo, de boca', 55), ('Linha luxo, de ombro', 75), ('Linha luxo, de passeio', 90)], 'Na linha básica, acabamento em picueta, o famoso crochê da vovó. Na linha luxo, bainha com barrado de tecido e aviamentos. Macias e de ótima absorção.', 'Boca 35 x 50 cm, ombro 35 x 80 cm, passeio 80 x 80 cm', 'Nome e tema bordados'),
  ('kit-passeio', 'Kit passeio', 'passeio-e-maternidade', ['kit-passeio-1', 'kit-passeio-2'], [('Porta-fraldas slim, trocador slim e necessaire básica', 390)], 'As três peças da bolsa do bebê, no mesmo tema e com o mesmo nome bordado: porta-fraldas slim, trocador slim e necessaire básica.', '', 'Nome e tema bordados nas 3 peças'),
  ('manta', 'Manta pipoquinha', 'dia-a-dia', ['manta-1'], [('', 190)], 'Tecido antialérgico de toque aveludado, supermacio e quentinho. Consulte as cores disponíveis.', '100 x 150 cm', 'Nome e tema bordados'),
- ('toalha-simples', 'Toalha de banho simples', 'banho', ['toalha-simples-1'], [('', 90)], 'Atoalhado 100% algodão, sem capuz, prática para o dia a dia. Viés de tecido e cantos arredondados.', '70 x 140 cm', 'Nome e tema bordados'),
+ ('toalha-simples', 'Toalha de banho simples', 'banho', ['toalha-simples-2', 'toalha-simples-1'], [('', 90)], 'Atoalhado 100% algodão, sem capuz, prática para o dia a dia. Viés de tecido e cantos arredondados.', '70 x 140 cm', 'Nome e tema bordados'),
  ('manta-baby', 'Manta baby', 'dia-a-dia', ['manta-baby-1'], [('', 160)], 'Plush antialérgico, macia e quentinha, do berço ao carrinho.', '90 x 110 cm', 'Nome e tema bordados'),
  ('porta-fraldas', 'Porta-fraldas slim', 'passeio-e-maternidade', ['porta-fraldas-1'], [('', 200)], 'Guarda as fraldas organizadas numa capa fina, que cabe em qualquer bolsa. Fecha com botões de pressão.', '', 'Nome e tema bordados'),
  ('cueiro', 'Cueiro de flanela', 'dia-a-dia', ['cueiro-3', 'cueiro-2'], [('', 130)], 'Flanela macia, ideal para o charutinho, com acabamento em pompom.', '90 x 90 cm', 'Nome e tema bordados'),
@@ -23,7 +23,7 @@ P = [
  ('necessaire', 'Necessaire básica', 'passeio-e-maternidade', ['necessaire-3', 'necessaire-1', 'necessaire-2'], [('', 100)], 'Com zíper, para pomadas, lenços e itens de higiene, sempre à mão. Serve para o bebê e para a mãe.', '', 'Nome e tema bordados'),
  ('toalhinha', 'Toalhinha escolar', 'escolar', ['toalhinha-1', 'toalhinha-2'], [('', 35)], 'Indispensável na lancheira. Toalha Döhler, com várias cores para escolher.', '', 'Nome e tema bordados'),
  ('babador-babita', 'Babador e babita', 'dia-a-dia', ['babador-1', 'babita-1', 'babador-2'], [('Babador', 35), ('Babita, 35 x 35 cm', 40)], 'O babador tem forro atoalhado. A babita tem cantos arredondados e viés de tecido, com prendedor de chupeta opcional: consulte o valor.', '', 'Nome bordado'),
- ('roupao', 'Roupão infantil', 'banho', ['roupao-1'], [('Tamanho 1', 170), ('Tamanho 2', 170), ('Tamanho 4', 170)], 'Atoalhado 100% algodão, com capuz. Perfeito para a saída do banho ou da natação.', '', 'Nome e tema bordados'),
+ ('roupao', 'Roupão infantil', 'banho', ['roupao-2', 'roupao-1'], [('Tamanho 1', 170), ('Tamanho 2', 170), ('Tamanho 4', 170)], 'Atoalhado 100% algodão, com capuz. Perfeito para a saída do banho ou da natação.', '', 'Nome e tema bordados'),
  ('toalha-ludica', 'Toalha lúdica', 'banho', ['toalha-ludica-2', 'toalha-ludica-1'], [('', 180)], 'O capuz vira bichinho, e você escolhe qual. O nome é bordado na lateral ou nas costas da toalha. Costura em overlock com viés de tecido.', '70 x 120 cm', 'Capuz de bichinho à escolha, nome e tema bordados'),
  ('kit-saquinhos', 'Saquinho organizador', 'escolar', ['kit-saquinhos-1'], [('Roupa limpa e suja, para escola e creche', 110), ('Troca de roupa da maternidade, numerados', 110)], 'Impermeável, para separar a roupa limpa da suja na mochila da escola ou da creche, ou as trocas da maternidade, numeradas. Quanto mais saquinhos, menor o preço de cada um.', '', 'Nome bordado'),
  ('porta-documentos', 'Porta-documentos', 'passeio-e-maternidade', [], [('', 160)], 'Para a caderneta de vacinação, em material sintético e com bolsos internos. A Sheila envia as fotos dos modelos pelo WhatsApp.', '27 x 21 cm fechado', 'Nome e tema bordados'),
